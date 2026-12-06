@@ -1,6 +1,7 @@
 import { ASSETS } from '@/constants/assets';
 import { ROUTES } from '@/constants/routes';
 import { CONTACT, SITE } from '@/constants/site';
+import { STORY_PROLOGUE } from '@/constants/story';
 import type { PageMetadataInput } from '@/types/seo';
 
 const DEFAULT_SITE_URL = 'https://meatverse.in';
@@ -100,6 +101,12 @@ export const PAGE_SEO = {
     description: CONTACT.about,
     path: ROUTES.about,
   },
+  story: {
+    title: `The ${SITE.name} Story | Zarak, Zodiak & the Fight Against Blandness`,
+    description: `How Zarak and Zodiak came from the planet ${SITE.name} to bring real taste to ${CITY} with Classic Shawaya, Infused Shawaya, crispy fried chicken, can desserts and boba — and how they won over the villain Gorvax.`,
+    path: ROUTES.story,
+    image: STORY_PROLOGUE.image,
+  },
   franchise: {
     title: `Chicken Franchise in ${REGION} | ${SITE.name} Franchise`,
     description: `Explore the ${SITE.name} franchise: a fried chicken, wings and shawaya brand from ${CITY}, growing across ${REGION}. Get in touch to know more.`,
@@ -128,5 +135,6 @@ export const SITEMAP_PRIORITY = {
   combos: 0.7,
   contact: 0.7,
   about: 0.6,
+  story: 0.6,
   franchise: 0.5,
 } as const;

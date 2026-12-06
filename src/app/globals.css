@@ -12,6 +12,7 @@
   --color-neon: #ff2b2b;
   --color-neon-deep: #e10600;
   --color-crumb: #e9792a;
+  --color-teal: #3dd6c6;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-barlow), ui-sans-serif, sans-serif;
   --tracking-eyebrow: 0.22em;
@@ -79,10 +80,6 @@
 
 @utility animate-logo-bar {
   animation: logo-bar 1.4s ease-in-out infinite;
-}
-
-@utility glow-text {
-  text-shadow: 0 0 24px color-mix(in srgb, var(--color-neon) 55%, transparent);
 }
 
 @utility neon-outline {

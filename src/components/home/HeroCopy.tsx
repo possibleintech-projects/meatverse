@@ -42,7 +42,7 @@ export function HeroCopy() {
         {SITE.tagline}
       </p>
       <p
-        className="hero-rise mt-5 font-display text-2xl font-black uppercase italic text-neon glow-text md:mt-6 md:text-3xl lg:text-4xl"
+        className="hero-rise mt-5 font-display text-2xl font-black uppercase italic text-neon md:mt-6 md:text-3xl lg:text-4xl"
         style={rise(12, 0.5, 0.65)}
       >
         {COPY.heroProduct}

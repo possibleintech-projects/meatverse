@@ -3,6 +3,7 @@ export const ROUTES = {
   menu: '/menu',
   combos: '/combos',
   about: '/about',
+  story: '/story',
   franchise: '/franchise',
   contact: '/contact',
   register: '/register',

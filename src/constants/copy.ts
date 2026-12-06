@@ -45,13 +45,18 @@ export const COPY = {
   aboutTitle1: 'Taste',
   aboutTitle2: 'beyond earth',
   aboutQuote: 'Bringing Dindigul\u2019s Legendary Taste Beyond Earth',
-  aboutScroll: 'Scroll the story',
-  aboutStoryEyebrow: 'The Meatverse story',
+  storyEyebrow: 'The Meatverse story',
+  storyCastEyebrow: 'Meet the characters',
+  storyChapter: 'Chapter',
+  storyChapters: 'Chapters',
+  readStory: 'Read the Meatverse story',
   aboutWelcome: 'Welcome to MEATVERSE',
   aboutPassion: 'Passionate about good food and service\u{1F525}',
   aboutIntro:
     'At Meatverse, we bring the fire of Dindigul\u2019s Shawaya, the crunch of Fried Chicken, the thrill of cosmic Boba Blasts, and the sweetness of heavenly desserts \u2014 crafted with passion, served with pride.',
-  aboutChapter: 'Chapter',
+  aboutOriginEyebrow: 'Our origin',
+  aboutRecipesEyebrow: 'Our recipes',
+  aboutStoriesEyebrow: 'Our stories',
   aboutOriginBody:
     'Born in the heart of Dindigul, Meatverse\u2122 blends our town\u2019s world-famous flavors with a cosmic twist.',
   aboutRecipesBody:

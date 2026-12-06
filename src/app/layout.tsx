@@ -76,6 +76,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${display.variable}`}
       style={{ '--loader-hold': `${LOADER_DURATION_MS}ms`, '--loader-fade': `${LOADER_FADE_MS}ms` } as React.CSSProperties}
+      suppressHydrationWarning
     >
       <body className="bg-background font-sans text-foreground antialiased">
         <GoogleAnalytics />
