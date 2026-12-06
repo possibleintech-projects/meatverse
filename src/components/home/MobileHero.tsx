@@ -50,7 +50,7 @@ export function MobileHero() {
           {SITE.tagline}
         </p>
         <p
-          className="hero-rise mt-2.5 font-display text-[1.65rem] font-black uppercase italic leading-none text-neon glow-text"
+          className="hero-rise mt-2.5 font-display text-[1.65rem] font-black uppercase italic leading-none text-neon"
           style={rise(10, 0.45, 0.14)}
         >
           {COPY.heroProduct}
