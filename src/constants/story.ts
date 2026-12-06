@@ -8,6 +8,9 @@ export type StoryLine =
   | { kind: 'callout'; text: string }
   | { kind: 'quote'; speaker: StorySpeaker; text: string };
 
+/** A menu category featured in a chapter. `label` is the name the story uses when it differs from the menu. */
+export type StoryDish = { slug: string; label?: string };
+
 export type StoryChapter = {
   id: string;
   label: string;
@@ -16,7 +19,19 @@ export type StoryChapter = {
   image: string;
   alt: string;
   lines: readonly StoryLine[];
+  dishes?: readonly StoryDish[];
 };
+
+/**
+ * Dish names in the story text that become gold tags. `slug` is the matching /menu page;
+ * a null slug (no page for it yet) links to the full menu. Longest terms are matched first.
+ */
+export const STORY_DISH_TAGS: readonly { terms: readonly string[]; slug: string | null }[] = [
+  { terms: ['Infused Shawaya'], slug: 'infused-shawaya' },
+  { terms: ['Classic Shawaya', 'Shawaya'], slug: 'shawaya' },
+  { terms: ['fried chicken'], slug: 'fried-chicken' },
+  { terms: ['Can Dessert', 'Boba Beverages', 'canned beverages'], slug: null },
+];
 
 export const STORY_SPEAKERS: Record<
   StorySpeaker,
@@ -82,6 +97,7 @@ export const STORY_CHAPTERS: readonly StoryChapter[] = [
     title: 'The Shawaya Showdown',
     image: mediaUrl('/story/06-showdown.webp'),
     alt: 'Zarak fires a spice blaster and Zodiak holds up a flaming roast shawaya chicken while Gorvax rages in the fire',
+    dishes: [{ slug: 'infused-shawaya' }, { slug: 'shawaya', label: 'Classic Shawaya' }],
     lines: [
       { kind: 'narration', text: 'Zarak and Zodiak came to Earth with one mission \u2013 to bring *real taste* back to food.' },
       { kind: 'narration', text: 'But evil Gorvax had already begun his plan \u2013 removing spices, draining flavor, and making food boring.' },
@@ -126,6 +142,7 @@ export const STORY_CHAPTERS: readonly StoryChapter[] = [
     lead: 'A Meatverse mission by Zarak & Zodiak \u2013 to create Earth\u2019s best fried chicken!',
     image: mediaUrl('/story/07-crunch.webp'),
     alt: 'Zarak lifts a fryer basket of crispy chicken, Zodiak gives a thumbs up and a customer bites into fried chicken',
+    dishes: [{ slug: 'fried-chicken' }],
     lines: [
       { kind: 'quote', speaker: 'zarak', text: 'We need the perfect crunch outside...' },
       { kind: 'quote', speaker: 'zodiak', text: 'Let\u2019s use galaxy-approved marination and space-grade oil.' },

@@ -1,53 +1,97 @@
 import Image from 'next/image';
-import { RevealGroup, RevealItem } from '@/components/motion/Reveal';
-import { StoryLineView } from '@/components/story/StoryLineView';
-import { PageWidth } from '@/components/shared/PageWidth';
+import { StoryChatBubble } from '@/components/story/StoryLineView';
+import { StoryDishCard } from '@/components/story/StoryDishCard';
+import { StoryRichText } from '@/components/story/StoryRichText';
+import { StoryUpNext } from '@/components/story/StoryUpNext';
 import { COPY } from '@/constants/copy';
 import type { StoryChapter, StoryLine } from '@/constants/story';
-import { cn } from '@/lib/utils/cn';
+import { chapterReadingMinutes } from '@/lib/story/reading-time';
+import type { ReactNode } from 'react';
 
 type StoryChapterViewProps = {
   chapter: StoryChapter;
   number: number;
-  reverse?: boolean;
+  /** The teaser shown at the end of the chapter, when there is a following entry. */
+  next?: { href: string; label: string; title: string; lead?: string; image: string };
+  pager?: ReactNode;
 };
 
-/** One chapter: the scene, then its title, narration and labelled quotes. Sides alternate on desktop. */
-export function StoryChapterView({ chapter, number, reverse = false }: StoryChapterViewProps) {
+/**
+ * One chapter, laid out to read like an article: scene and caption, number, title and reading time,
+ * a lead paragraph, the story (narration, chat bubbles, key line), the dishes it features, and an up-next teaser.
+ */
+export function StoryChapterView({ chapter, number, next, pager }: StoryChapterViewProps) {
+  const first = chapter.lines[0];
+  const lead = chapter.lead ?? (first?.kind === 'narration' ? first.text : undefined);
+  const body = chapter.lead || first?.kind !== 'narration' ? chapter.lines : chapter.lines.slice(1);
+  const minutes = chapterReadingMinutes(chapter);
+
   return (
-    <section id={chapter.id} aria-labelledby={`${chapter.id}-title`} className="scroll-mt-20 border-t border-line py-14 md:py-24">
-      <PageWidth>
-        <RevealGroup className="grid items-center gap-7 md:grid-cols-12 md:gap-12">
-          <RevealItem className={cn('md:col-span-7', reverse && 'md:order-2')}>
-            <div className="relative aspect-video overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_80px_-40px_rgba(255,43,43,0.45)]">
-              <Image src={chapter.image} alt={chapter.alt} fill sizes="(min-width: 1280px) 720px, (min-width: 768px) 58vw, 100vw" className="object-cover" />
-            </div>
-          </RevealItem>
-          <RevealItem className={cn('md:col-span-5', reverse && 'md:order-1')}>
-            <p className="text-xs font-semibold uppercase tracking-eyebrow text-lime">
-              {COPY.storyChapter} {String(number).padStart(2, '0')}
+    <article id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
+      <figure>
+        <div className="relative aspect-video overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_80px_-40px_rgba(255,43,43,0.45)]">
+          <Image src={chapter.image} alt={chapter.alt} fill sizes="(min-width: 1280px) 944px, (min-width: 1024px) 66vw, 100vw" className="object-cover" />
+        </div>
+        <figcaption aria-hidden className="mt-3 max-w-3xl text-sm leading-relaxed text-muted md:text-[0.9375rem]">
+          {chapter.alt}.
+        </figcaption>
+      </figure>
+
+      <header className="mt-9 max-w-[65ch] md:mt-12">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold uppercase tracking-eyebrow">
+          <span className="text-lime">
+            {COPY.storyChapter} {String(number).padStart(2, '0')}
+          </span>
+          <span className="text-muted">
+            {minutes} {COPY.storyMinRead}
+          </span>
+        </div>
+        <h2 id={`${chapter.id}-title`} className="mt-3 font-display text-4xl font-black uppercase italic leading-[0.95] md:text-6xl md:leading-[0.92]">
+          {chapter.title}
+        </h2>
+      </header>
+
+      <div className="mt-7 max-w-[65ch] space-y-6 text-[1.125rem] leading-[1.7] text-foreground/85 md:mt-9 md:text-[1.25rem]">
+        {lead ? (
+          <p className="text-[1.25rem] font-medium leading-[1.65] text-foreground md:text-[1.375rem]">
+            <StoryRichText text={lead} />
+          </p>
+        ) : null}
+        {groupLines(body).map((block, index) => {
+          if (block.kind === 'chat') {
+            return (
+              <div key={index} className="grid gap-3 py-1 text-base md:text-lg">
+                {block.lines.map((line, i) => (line.kind === 'quote' ? <StoryChatBubble key={i} speaker={line.speaker} text={line.text} index={i} /> : null))}
+              </div>
+            );
+          }
+          const line = block.line;
+          return line.kind === 'callout' ? (
+            <blockquote
+              key={index}
+              className="border-l-2 border-crumb py-2 pl-5 font-display text-[1.5rem] font-bold italic leading-snug text-foreground md:pl-6 md:text-[1.75rem] md:leading-snug"
+            >
+              <StoryRichText text={line.text} />
+            </blockquote>
+          ) : (
+            <p key={index}>
+              <StoryRichText text={line.text} />
             </p>
-            <h2 id={`${chapter.id}-title`} className="mt-2 font-display text-3xl font-black uppercase italic leading-display md:text-5xl">
-              {chapter.title}
-            </h2>
-            {chapter.lead ? <p className="mt-3 text-base font-semibold text-foreground/90 md:text-lg">{chapter.lead}</p> : null}
-            <div className="mt-6 grid gap-4">
-              {groupLines(chapter.lines).map((block, index) =>
-                block.kind === 'chat' ? (
-                  <div key={index} className="grid gap-3">
-                    {block.lines.map((line, i) => (
-                      <StoryLineView key={i} line={line} index={i} />
-                    ))}
-                  </div>
-                ) : (
-                  <StoryLineView key={index} line={block.line} />
-                ),
-              )}
-            </div>
-          </RevealItem>
-        </RevealGroup>
-      </PageWidth>
-    </section>
+          );
+        })}
+      </div>
+
+      {chapter.dishes?.length ? (
+        <div className="mt-10 max-w-3xl md:mt-14">
+          <StoryDishCard dishes={chapter.dishes} chapterId={chapter.id} />
+        </div>
+      ) : null}
+
+      <div className="mt-10 max-w-3xl space-y-4 md:mt-12">
+        {next ? <StoryUpNext {...next} /> : null}
+        {pager}
+      </div>
+    </article>
   );
 }
 

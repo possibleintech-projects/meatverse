@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { RevealGroup, RevealItem } from '@/components/motion/Reveal';
 import { PageWidth } from '@/components/shared/PageWidth';
+import { StoryRichText } from '@/components/story/StoryRichText';
 import { COPY } from '@/constants/copy';
 import { STORY_CAST, STORY_CHAPTERS, STORY_FINALE } from '@/constants/story';
 import { cn } from '@/lib/utils/cn';
@@ -66,7 +67,9 @@ export function StoryCast() {
             </div>
           </RevealItem>
           <RevealItem className="md:col-span-5">
-            <p className="text-base leading-relaxed text-foreground/80 md:text-lg">{STORY_CAST.body}</p>
+            <p className="text-[1.125rem] leading-[1.7] text-foreground/85 md:text-[1.1875rem]">
+              <StoryRichText text={STORY_CAST.body} />
+            </p>
           </RevealItem>
         </RevealGroup>
 

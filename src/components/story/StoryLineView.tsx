@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { User } from 'lucide-react';
 import { easeOut } from '@/components/motion/variants';
 import { StoryText } from '@/components/story/StoryText';
-import { STORY_SPEAKERS, type StoryLine, type StorySpeaker } from '@/constants/story';
+import { STORY_SPEAKERS, type StorySpeaker } from '@/constants/story';
 import { cn } from '@/lib/utils/cn';
 
 const TONE = {
@@ -35,29 +35,8 @@ const TONE = {
   },
 } as const;
 
-/** One beat of a chapter: narration, a highlighted line, or a chat bubble labelled by speaker. */
-export function StoryLineView({ line, index = 0 }: { line: StoryLine; index?: number }) {
-  if (line.kind === 'narration') {
-    return (
-      <p className="text-base leading-relaxed text-foreground/80 md:text-lg">
-        <StoryText text={line.text} />
-      </p>
-    );
-  }
-
-  if (line.kind === 'callout') {
-    return (
-      <p className="font-display text-2xl font-black uppercase italic leading-display text-neon md:text-3xl">
-        <StoryText text={line.text} />
-      </p>
-    );
-  }
-
-  return <StoryQuote speaker={line.speaker} text={line.text} index={index} />;
-}
-
 /** Messenger-style bubble. Heroes sit on the left, Gorvax and customers on the right. */
-function StoryQuote({ speaker, text, index }: { speaker: StorySpeaker; text: string; index: number }) {
+export function StoryChatBubble({ speaker, text, index }: { speaker: StorySpeaker; text: string; index: number }) {
   const reduce = useReducedMotion();
   const meta = STORY_SPEAKERS[speaker];
   const tone = TONE[meta.tone];

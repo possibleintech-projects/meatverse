@@ -41,6 +41,13 @@ export const ASSETS = {
     shawaya: mediaUrl('/generated/menu/shawaya.webp'),
     infusedShawaya: mediaUrl('/generated/menu/infused-shawaya.webp'),
   },
+  about: {
+    hero: mediaUrl('/about/hero.webp'),
+    passion: mediaUrl('/about/passion.webp'),
+    difference: mediaUrl('/about/difference.webp'),
+    customers: mediaUrl('/about/customers.webp'),
+    closing: mediaUrl('/about/closing.webp'),
+  },
   hero: {
     scene: mediaUrl('/generated/hero-scene.webp'),
     burger: mediaUrl('/generated/hero-burger.webp'),
