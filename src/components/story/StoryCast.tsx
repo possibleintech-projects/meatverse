@@ -24,7 +24,7 @@ export function StoryCast() {
             <h2 className="mt-2 font-display text-4xl font-black uppercase italic leading-display md:text-6xl">
               {STORY_CAST.eyebrow} <span className="block text-neon">{STORY_CAST.title}</span>
             </h2>
-            <p className="mt-4 max-w-2xl text-base text-muted md:text-lg">{STORY_CAST.lead}</p>
+            <p className="mt-4 max-w-2xl text-sm text-muted md:text-lg">{STORY_CAST.lead}</p>
           </RevealItem>
         </RevealGroup>
 
@@ -67,7 +67,7 @@ export function StoryCast() {
             </div>
           </RevealItem>
           <RevealItem className="md:col-span-5">
-            <p className="text-[1.125rem] leading-[1.7] text-foreground/85 md:text-[1.1875rem]">
+            <p className="text-sm leading-relaxed text-foreground/85 md:text-[1.1875rem] md:leading-[1.7]">
               <StoryRichText text={STORY_CAST.body} />
             </p>
           </RevealItem>

@@ -63,7 +63,7 @@ export function StoryChatBubble({ speaker, text, index }: { speaker: StorySpeake
         <figcaption className={cn('px-1.5 text-[11px] font-bold uppercase tracking-eyebrow', tone.label)}>{meta.name}</figcaption>
         <blockquote
           className={cn(
-            'relative mt-1 border px-3.5 py-2.5 text-left text-sm font-medium leading-snug text-foreground md:px-4 md:py-3 md:text-base',
+            'relative mt-1 border px-3.5 py-2.5 text-left text-[13px] font-medium leading-snug text-foreground md:px-4 md:py-3 md:text-base',
             tone.bubble,
             hero ? 'rounded-2xl rounded-tl-md' : 'rounded-2xl rounded-tr-md',
           )}

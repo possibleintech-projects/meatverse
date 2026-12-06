@@ -46,21 +46,21 @@ export function StoryChapterView({ chapter, number, next, pager }: StoryChapterV
             {minutes} {COPY.storyMinRead}
           </span>
         </div>
-        <h2 id={`${chapter.id}-title`} className="mt-3 font-display text-4xl font-black uppercase italic leading-[0.95] md:text-6xl md:leading-[0.92]">
+        <h2 id={`${chapter.id}-title`} className="mt-3 font-display text-3xl font-black uppercase italic leading-[0.95] md:text-6xl md:leading-[0.92]">
           {chapter.title}
         </h2>
       </header>
 
-      <div className="mt-7 max-w-[65ch] space-y-6 text-[1.125rem] leading-[1.7] text-foreground/85 md:mt-9 md:text-[1.25rem]">
+      <div className="mt-7 max-w-[65ch] space-y-5 text-sm leading-relaxed text-foreground/85 md:mt-9 md:space-y-6 md:text-[1.25rem] md:leading-[1.7]">
         {lead ? (
-          <p className="text-[1.25rem] font-medium leading-[1.65] text-foreground md:text-[1.375rem]">
+          <p className="text-base font-medium leading-relaxed text-foreground md:text-[1.375rem] md:leading-[1.65]">
             <StoryRichText text={lead} />
           </p>
         ) : null}
         {groupLines(body).map((block, index) => {
           if (block.kind === 'chat') {
             return (
-              <div key={index} className="grid gap-3 py-1 text-base md:text-lg">
+              <div key={index} className="grid gap-3 py-1 text-sm md:text-lg">
                 {block.lines.map((line, i) => (line.kind === 'quote' ? <StoryChatBubble key={i} speaker={line.speaker} text={line.text} index={i} /> : null))}
               </div>
             );
@@ -69,7 +69,7 @@ export function StoryChapterView({ chapter, number, next, pager }: StoryChapterV
           return line.kind === 'callout' ? (
             <blockquote
               key={index}
-              className="border-l-2 border-crumb py-2 pl-5 font-display text-[1.5rem] font-bold italic leading-snug text-foreground md:pl-6 md:text-[1.75rem] md:leading-snug"
+              className="border-l-2 border-crumb py-2 pl-5 font-display text-lg font-bold italic leading-snug text-foreground md:pl-6 md:text-[1.75rem] md:leading-snug"
             >
               <StoryRichText text={line.text} />
             </blockquote>

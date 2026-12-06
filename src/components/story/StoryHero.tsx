@@ -49,7 +49,7 @@ export function StoryHero() {
           </RevealItem>
           {STORY_PROLOGUE.lines.map((line) => (
             <RevealItem key={line}>
-              <p className="mt-5 border-l-2 border-neon pl-4 text-base leading-relaxed text-foreground/85 md:text-lg"><StoryRichText text={line} /></p>
+              <p className="mt-5 border-l-2 border-neon pl-4 text-sm leading-relaxed text-foreground/85 md:text-lg"><StoryRichText text={line} /></p>
             </RevealItem>
           ))}
           <RevealItem>
