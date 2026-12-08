@@ -7,6 +7,8 @@ export const ROUTES = {
   franchise: '/franchise',
   contact: '/contact',
   register: '/register',
+  privacyPolicy: '/privacy-policy',
+  termsAndConditions: '/terms-and-conditions',
 } as const;
 
 export function categoryPath(slug: string): string {

@@ -26,5 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page(ROUTES.about, SITEMAP_PRIORITY.about, 'monthly'),
     page(ROUTES.story, SITEMAP_PRIORITY.story, 'monthly'),
     page(ROUTES.franchise, SITEMAP_PRIORITY.franchise, 'monthly'),
+    page(ROUTES.privacyPolicy, 0.3, 'yearly'),
+    page(ROUTES.termsAndConditions, 0.3, 'yearly'),
   ];
 }

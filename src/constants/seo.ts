@@ -123,6 +123,16 @@ export const PAGE_SEO = {
     path: ROUTES.register,
     noIndex: true,
   },
+  privacyPolicy: {
+    title: `Privacy Policy | ${SITE.name}`,
+    description: `Learn how ${SITE.name} handles information when you visit our website or contact us about our menu and services.`,
+    path: ROUTES.privacyPolicy,
+  },
+  termsAndConditions: {
+    title: `Terms & Conditions | ${SITE.name}`,
+    description: `Read the terms for using the ${SITE.name} website, including menu information, enquiries and intellectual property.`,
+    path: ROUTES.termsAndConditions,
+  },
 } as const satisfies Record<string, PageMetadataInput>;
 
 export const BREADCRUMB_LABEL = { home: 'Home', menu: 'Menu' } as const;
