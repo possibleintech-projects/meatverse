@@ -7,7 +7,7 @@ import { ORDER_LABEL } from '@/constants/nav';
 import { cn } from '@/lib/utils/cn';
 import type { OrderButtonProps } from '@/types/components';
 
-export function OrderButton({ withChevron = false, variant = 'solid', size = 'md', onBeforeOpen, className }: OrderButtonProps) {
+export function OrderButton({ withChevron = false, variant = 'solid', size = 'md', onBeforeOpen, className, label }: OrderButtonProps & { label?: string }) {
   const { open } = useBulkOrder();
 
   return (
@@ -28,7 +28,7 @@ export function OrderButton({ withChevron = false, variant = 'solid', size = 'md
         className,
       )}
     >
-      {ORDER_LABEL}
+      {label ?? ORDER_LABEL}
       {withChevron ? <ChevronRight className="size-4" aria-hidden /> : null}
     </button>
   );

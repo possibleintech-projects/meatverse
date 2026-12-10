@@ -1,9 +1,11 @@
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { HeroStage } from '@/components/home/HeroStage';
 import { OrderButton } from '@/components/shared/OrderButton';
 import { ASSETS } from '@/constants/assets';
 import { COPY } from '@/constants/copy';
+import { ROUTES } from '@/constants/routes';
 import { SITE } from '@/constants/site';
 
 /** Entrance timing as CSS variables. The hero is plain HTML and animates in with CSS, so it never waits for hydration. */
@@ -63,8 +65,14 @@ export function MobileHero() {
         <p className="hero-rise mt-3 max-w-md text-sm leading-snug text-foreground/85" style={rise(10, 0.45, 0.24)}>
           {COPY.heroBody}
         </p>
-        <div className="hero-rise mt-5 [&>button]:min-h-12 [&>button]:w-full" style={rise(12, 0.45, 0.3)}>
-          <OrderButton withChevron size="lg" />
+        <div className="hero-rise mt-5 grid grid-cols-2 gap-2.5" style={rise(12, 0.45, 0.3)}>
+          <Link
+            href={ROUTES.menu}
+            className="inline-flex min-h-12 min-w-0 items-center justify-center rounded-full bg-neon-deep px-2 text-[0.65rem] font-bold uppercase tracking-[0.05em] text-foreground transition duration-300 hover:-translate-y-0.5 hover: hover:bg-background/60 neon-outline"
+          >
+            Open Menu
+          </Link>
+          <OrderButton size="lg" variant="outline" label="Bulk Orders" className="min-h-12 min-w-0 px-2 text-[0.65rem] tracking-[0.05em]" />
         </div>
       </div>
     </section>
