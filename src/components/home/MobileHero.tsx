@@ -68,7 +68,7 @@ export function MobileHero() {
         <div className="hero-rise mt-5 grid grid-cols-2 gap-2.5" style={rise(12, 0.45, 0.3)}>
           <Link
             href={ROUTES.menu}
-            className="inline-flex min-h-12 min-w-0 items-center justify-center rounded-full bg-neon-deep px-2 text-[0.65rem] font-bold uppercase tracking-[0.05em] text-foreground transition duration-300 hover:-translate-y-0.5 hover:bg-neon"
+            className="inline-flex min-h-12 min-w-0 items-center justify-center rounded-full bg-neon-deep px-2 text-[0.65rem] font-bold uppercase tracking-[0.05em] text-foreground transition duration-300 hover:-translate-y-0.5 hover: hover:bg-background/60 neon-outline"
           >
             Open Menu
           </Link>
