@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
+import Link from 'next/link';
 import { OrderButton } from '@/components/shared/OrderButton';
 import { COPY } from '@/constants/copy';
+import { ROUTES } from '@/constants/routes';
 import { SITE } from '@/constants/site';
 
 const letters = SITE.nameUpper.split('');
@@ -58,8 +60,14 @@ export function HeroCopy() {
       >
         {COPY.heroBody}
       </p>
-      <div className="hero-rise mt-8" style={rise(16, 0.45, 0.85)}>
-        <OrderButton withChevron size="lg" />
+      <div className="hero-rise mt-8 flex flex-wrap gap-3 sm:gap-4" style={rise(16, 0.45, 0.85)}>
+        <Link
+          href={ROUTES.menu}
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-neon-deep px-5 text-xs font-bold uppercase tracking-button text-foreground transition duration-300 hover:-translate-y-0.5 hover:bg-background/60 neon-outline sm:px-6 sm:text-sm md:min-h-14 md:px-8 md:text-base"
+        >
+          Open Menu
+        </Link>
+        <OrderButton size="lg" variant="outline" className="px-5 text-xs sm:px-6 sm:text-sm md:px-8 md:text-base" label="Bulk Orders" />
       </div>
     </div>
   );
