@@ -60,14 +60,14 @@ export function HeroCopy() {
       >
         {COPY.heroBody}
       </p>
-      <div className="hero-rise mt-8 flex flex-wrap gap-3 sm:gap-4" style={rise(16, 0.45, 0.85)}>
+      <div className="hero-rise mt-8 flex flex-wrap gap-3 sm:gap-4 md:max-lg:flex-nowrap md:max-lg:gap-2" style={rise(16, 0.45, 0.85)}>
         <Link
           href={ROUTES.menu}
-          className="inline-flex min-h-12 items-center justify-center rounded-full bg-neon-deep px-5 text-xs font-bold uppercase tracking-button text-foreground transition duration-300 hover:-translate-y-0.5 hover:bg-background/60 neon-outline sm:px-6 sm:text-sm md:min-h-14 md:px-8 md:text-base"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-neon-deep px-5 text-xs font-bold uppercase tracking-button text-foreground transition duration-300 hover:-translate-y-0.5 neon-outline sm:px-6 sm:text-sm md:min-h-14 md:px-8 md:text-base md:max-lg:min-h-12 md:max-lg:px-4 md:max-lg:text-xs"
         >
           Open Menu
         </Link>
-        <OrderButton size="lg" variant="outline" className="px-5 text-xs sm:px-6 sm:text-sm md:px-8 md:text-base" label="Bulk Orders" />
+        <OrderButton size="lg" variant="outline" className="shrink-0 px-5 text-xs hover:-translate-y-0.5 hover:bg-background/60 sm:px-6 sm:text-sm md:px-8 md:text-base md:max-lg:min-h-12 md:max-lg:px-4 md:max-lg:text-xs" label="Bulk Orders" />
       </div>
     </div>
   );
