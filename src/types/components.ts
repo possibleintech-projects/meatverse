@@ -71,3 +71,9 @@ export type SurfaceCardProps = {
   children: ReactNode;
   className?: string;
 };
+
+export type NavCategory = {
+  slug: string;
+  name: string;
+  photo: string;
+};

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { COPY } from '@/constants/copy';
 import { NAV_LINKS } from '@/constants/nav';
 import { categoryPath } from '@/constants/routes';
-import { MENU } from '@/data/menu';
+import type { NavCategory } from '@/types/components';
 type FooterNavProps = {
   title: string;
   links: readonly { href: string; label: string }[];
@@ -29,12 +29,11 @@ function FooterNav({ title, links, className }: FooterNavProps) {
   );
 }
 
-const MENU_LINKS = MENU.map((category) => ({ href: categoryPath(category.slug), label: category.name }));
-
 export function FooterQuickLinks({ className }: { className?: string }) {
   return <FooterNav title={COPY.footerQuickLinks} links={NAV_LINKS} className={className} />;
 }
 
-export function FooterMenuLinks({ className }: { className?: string }) {
-  return <FooterNav title={COPY.footerMenu} links={MENU_LINKS} className={className} />;
+export function FooterMenuLinks({ className, categories }: { className?: string; categories: readonly NavCategory[] }) {
+  const links = categories.map((category) => ({ href: categoryPath(category.slug), label: category.name }));
+  return <FooterNav title={COPY.footerMenu} links={links} className={className} />;
 }

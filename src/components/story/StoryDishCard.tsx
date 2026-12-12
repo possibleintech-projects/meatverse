@@ -6,13 +6,13 @@ import { COPY } from '@/constants/copy';
 import { ROUTES, categoryPath } from '@/constants/routes';
 import type { StoryDish } from '@/constants/story';
 import { formatPrice } from '@/lib/menu/format-price';
-import { fromPrice, getCategory } from '@/lib/menu/queries';
+import { fromPrice, getStaticCategory } from '@/lib/menu/queries';
 import { cn } from '@/lib/utils/cn';
 
 /** "Dishes in this chapter": the real menu photos, starting prices and links for the dishes a chapter features. */
 export function StoryDishCard({ dishes, chapterId }: { dishes: readonly StoryDish[]; chapterId: string }) {
   const items = dishes.flatMap((dish) => {
-    const category = getCategory(dish.slug);
+    const category = getStaticCategory(dish.slug);
     return category ? [{ category, label: dish.label ?? category.name }] : [];
   });
   if (items.length === 0) return null;

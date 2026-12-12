@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { COPY } from '@/constants/copy';
 import { categoryPath } from '@/constants/routes';
-import { MENU } from '@/data/menu';
 import { cn } from '@/lib/utils/cn';
+import type { NavCategory } from '@/types/components';
 
 type MenuDropdownProps = {
   href: string;
   label: string;
   active: boolean;
+  categories: readonly NavCategory[];
 };
 
 function releaseFocus(): void {
@@ -17,7 +18,7 @@ function releaseFocus(): void {
   if (element instanceof HTMLElement) element.blur();
 }
 
-export function MenuDropdown({ href, label, active }: MenuDropdownProps) {
+export function MenuDropdown({ href, label, active, categories }: MenuDropdownProps) {
   return (
     <div className="group relative">
       <Link
@@ -36,7 +37,7 @@ export function MenuDropdown({ href, label, active }: MenuDropdownProps) {
       </Link>
       <div className="invisible absolute left-1/2 top-full z-50 w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 pt-3 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 lg:w-[34rem]">
         <ul className="grid grid-cols-2 gap-1 rounded-2xl border border-neon/30 bg-surface/95 p-2 shadow-2xl backdrop-blur" aria-label={COPY.primaryNav}>
-          {MENU.map((category) => (
+          {categories.map((category) => (
             <li key={category.slug}>
               <Link
                 href={categoryPath(category.slug)}

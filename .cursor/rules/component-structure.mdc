@@ -12,7 +12,12 @@ src/components/
   home/       Hero, SignatureStrip, CategoryGrid, ShawayaLine, ClosingCta
   menu/       MenuCard, MenuExplorer, PriceList, PosterLightbox, CategoryView
   motion/     Reveal, DisplayTitle, variants
-  shared/     PageWidth, SurfaceCard, OrderButton, StaticForm
+  shared/     PageWidth, SurfaceCard, OrderButton (bulk WhatsApp), OrderPayLink (Order & pay)
+  order/      Bulk / events WhatsApp enquiry dialog
+  checkout/   Order & pay: OrderMenu, OptionSheet, CartBar, CheckoutView, OrderStatusView
+  display/    Public token board
+  admin/      AdminShell, ShopToggle, LiveOrders, PaymentsList, RevenueView, menu/*
+  providers/  QueryProvider
 ```
 
 - One component per file, PascalCase, named exports.

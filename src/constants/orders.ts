@@ -1,0 +1,62 @@
+import type { OrderStatus, PaymentStatus } from '@/types/checkout';
+
+export const ORDER_STATUS = {
+  pendingPayment: 'pending_payment',
+  paid: 'paid',
+  preparing: 'preparing',
+  ready: 'ready',
+  failed: 'failed',
+} as const satisfies Record<string, OrderStatus>;
+
+export const PAYMENT_STATUS = {
+  pending: 'pending',
+  paid: 'paid',
+  failed: 'failed',
+} as const satisfies Record<string, PaymentStatus>;
+
+/** Kitchen moves an order one step at a time. */
+export const NEXT_KITCHEN_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
+  paid: 'preparing',
+  preparing: 'ready',
+};
+
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  pending_payment: 'Awaiting payment',
+  paid: 'Order received',
+  preparing: 'Preparing',
+  ready: 'Ready to collect',
+  failed: 'Payment failed',
+};
+
+export const POLL_MS = {
+  orderStatus: 2000,
+  display: 2000,
+  adminLive: 3000,
+  adminLists: 15000,
+  shop: 30000,
+} as const;
+
+export const STALE_MS = {
+  menu: 5 * 60 * 1000,
+  shop: 15 * 1000,
+} as const;
+
+/** Ready tokens leave the public display board after this many minutes. */
+export const READY_DISPLAY_MINUTES = 10;
+
+/** India has no daylight saving, so the offset is fixed. */
+export const IST = {
+  timeZone: 'Asia/Kolkata',
+  offset: '+05:30',
+} as const;
+
+export const CART_STORAGE_KEY = 'meatverse-cart-v1';
+
+export const CHECKOUT_LIMITS = {
+  nameMax: 60,
+  notesMax: 200,
+  maxLines: 30,
+  maxQty: 99,
+} as const;
+
+export const MERCHANT_ORDER_PREFIX = 'MV';

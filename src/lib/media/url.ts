@@ -16,3 +16,9 @@ export const MEDIA_ORIGIN: string | null = (() => {
 })();
 
 export const mediaUrl = (path: `/${string}`): string => `${MEDIA_BASE}${path}`;
+
+/** Resolve a stored image value: full URLs pass through, `/paths` go through the media CDN. */
+export function resolveMedia(value: string): string {
+  if (!value || /^https?:\/\//.test(value)) return value;
+  return value.startsWith('/') ? mediaUrl(value as `/${string}`) : value;
+}

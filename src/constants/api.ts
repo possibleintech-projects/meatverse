@@ -1,0 +1,22 @@
+export const API = {
+  menu: '/api/menu',
+  shop: '/api/shop',
+  orders: '/api/orders',
+  order: (id: string) => `/api/orders/${id}`,
+  display: '/api/display',
+  phonepePay: '/api/payment/phonepe',
+  phonepeStatus: '/api/payment/phonepe/status',
+  phonepeCallback: '/api/payment/phonepe/callback',
+  admin: {
+    orders: '/api/admin/orders',
+    order: (id: string) => `/api/admin/orders/${id}`,
+    shop: '/api/admin/shop',
+    menu: '/api/admin/menu',
+    categories: '/api/admin/menu/categories',
+    category: (id: string) => `/api/admin/menu/categories/${id}`,
+    items: '/api/admin/menu/items',
+    item: (id: string) => `/api/admin/menu/items/${id}`,
+    addons: '/api/admin/menu/addons',
+    addon: (id: string) => `/api/admin/menu/addons/${id}`,
+  },
+} as const;

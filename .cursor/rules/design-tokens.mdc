@@ -23,6 +23,20 @@ Never hardcode hex values. Use Tailwind token classes. Hex lives only in `src/ap
 
 Lime marks the brand. Neon marks action, the accent word, and the active link.
 
+## Admin panel tokens
+
+The admin is white with black ink and neon red accents. Use these only under `/admin`.
+
+| Token | Value | Class |
+|---|---|---|
+| Admin background | `#FFFFFF` | `bg-admin-bg` |
+| Admin ink | `#0A0A0A` | `text-admin-ink`, `bg-admin-ink` |
+| Admin soft | `#F5F5F5` | `bg-admin-soft` |
+| Admin line | `#E5E5E5` | `border-admin-line` |
+| Admin muted | `#525252` | `text-admin-muted` |
+
+Accents reuse `text-neon-deep` / `bg-neon-deep`.
+
 ## Typography
 
 | Role | Class |

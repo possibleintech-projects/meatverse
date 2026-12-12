@@ -6,7 +6,7 @@ import { MenuCard } from '@/components/menu/MenuCard';
 import { MENU_FILTERS, COPY } from '@/constants/copy';
 import { filterCategories } from '@/lib/menu/queries';
 import { cn } from '@/lib/utils/cn';
-import type { MenuFilterId } from '@/types/menu';
+import type { MenuCategory, MenuFilterId } from '@/types/menu';
 
 /** Desktop columns follow the card count, capped at four per row. */
 function desktopColumns(count: number) {
@@ -15,9 +15,9 @@ function desktopColumns(count: number) {
   return undefined;
 }
 
-export function MenuExplorer() {
+export function MenuExplorer({ menu }: { menu: readonly MenuCategory[] }) {
   const [filter, setFilter] = useState<MenuFilterId>('all');
-  const categories = filterCategories(filter);
+  const categories = filterCategories(menu, filter);
   const multi = categories.length > 1;
 
   return (

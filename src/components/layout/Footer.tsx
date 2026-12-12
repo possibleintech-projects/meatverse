@@ -6,9 +6,10 @@ import { SocialLinks } from '@/components/shared/SocialLinks';
 import { COPY } from '@/constants/copy';
 import Link from 'next/link';
 import { ROUTES } from '@/constants/routes';
+import type { NavCategory } from '@/types/components';
 
 /** Contact details live in the Visit Us section and on the Contact page, so the footer stays focused on brand, links and the event CTA. */
-export function Footer() {
+export function Footer({ categories }: { categories: readonly NavCategory[] }) {
   return (
     <footer className="relative bg-surface/50">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-neon to-transparent" aria-hidden />
@@ -16,7 +17,7 @@ export function Footer() {
       <PageWidth className="grid grid-cols-2 gap-x-6 gap-y-6 py-9 md:grid-cols-[1.5fr_1fr_1fr] md:grid-rows-[auto_1fr] md:gap-x-12 md:gap-y-5 md:py-12 lg:gap-x-16">
         <FooterBrand className="md:col-start-1 md:row-start-1" />
         <FooterQuickLinks className="md:col-start-2 md:row-span-2 md:row-start-1" />
-        <FooterMenuLinks className="col-start-2 row-span-2 row-start-1 md:col-start-3" />
+        <FooterMenuLinks categories={categories} className="col-start-2 row-span-2 row-start-1 md:col-start-3" />
         <SocialLinks
           withCall
           className="col-span-2 justify-center gap-3 border-t border-line/70 pt-6 md:col-span-1 md:col-start-1 md:row-start-2 md:self-start md:justify-start md:border-t-0 md:pt-0"

@@ -15,7 +15,6 @@ import {
   SITE_URL,
 } from '@/constants/seo';
 import { CONTACT, SITE } from '@/constants/site';
-import { MENU } from '@/data/menu';
 import { absoluteUrl } from '@/lib/seo/url';
 import type { MenuCategory, MenuItem } from '@/types/menu';
 import type { BreadcrumbItem, JsonLdNode } from '@/types/seo';
@@ -85,7 +84,7 @@ function menuSectionJsonLd(category: MenuCategory): JsonLdNode {
   };
 }
 
-export function menuJsonLd(): JsonLdNode {
+export function menuJsonLd(categories: readonly MenuCategory[]): JsonLdNode {
   return {
     '@context': SCHEMA_CONTEXT,
     '@type': 'Menu',
@@ -93,7 +92,7 @@ export function menuJsonLd(): JsonLdNode {
     url: absoluteUrl(ROUTES.menu),
     inLanguage: SEO_LANGUAGE,
     provider: { '@id': RESTAURANT_ID },
-    hasMenuSection: MENU.map(menuSectionJsonLd),
+    hasMenuSection: categories.map(menuSectionJsonLd),
   };
 }
 

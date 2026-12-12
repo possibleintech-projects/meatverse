@@ -5,11 +5,12 @@ export function fromPrice(category: MenuCategory): number {
   return Math.min(...category.items.map((item) => item.priceInr));
 }
 
-export function getCategory(slug: string): MenuCategory | undefined {
-  return MENU.find((category) => category.slug === slug);
+export function filterCategories(categories: readonly MenuCategory[], filter: MenuFilterId): readonly MenuCategory[] {
+  if (filter === 'all') return categories;
+  return categories.filter((category) => category.filter === filter);
 }
 
-export function filterCategories(filter: MenuFilterId): readonly MenuCategory[] {
-  if (filter === 'all') return MENU;
-  return MENU.filter((category) => category.filter === filter);
+/** Static seed lookup for editorial pages (Story) that render outside the DB-backed menu. */
+export function getStaticCategory(slug: string): MenuCategory | undefined {
+  return MENU.find((category) => category.slug === slug);
 }

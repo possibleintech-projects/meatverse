@@ -1,5 +1,5 @@
 ---
-description: Core development standards for the Meatverse static site
+description: Core development standards for the Meatverse site, Order & pay and admin
 alwaysApply: true
 ---
 
@@ -29,4 +29,14 @@ alwaysApply: true
 
 ## Quality
 - Use semantic HTML, accessible names, and keyboard support.
-- Phase 1 is static. Do not add Supabase, auth, or a fake form success state.
+- Never fake a success state. Real writes go through API routes.
+
+## Data & API
+- Supabase is the database only. Read/write it from server code via `supabaseAdmin()` in `src/lib/supabase/admin.ts` (service role, `server-only`). Never import it in client components.
+- Data access lives in `src/lib/db/*`. API routes stay thin: validate with zod, call `src/lib/db`, return `ok()` / `fail()` from `src/lib/api/response.ts`.
+- Every route returns `{ data, error }` (`ApiResponse<T>` in `src/types/common.ts`).
+- Admin API routes start with `const denied = await requireAdmin(); if (denied) return denied;`.
+- Never trust client prices. Orders are re-priced in `src/lib/db/order-pricing.ts`.
+- Client data uses TanStack Query with keys from `src/constants/query-keys.ts` and URLs from `src/constants/api.ts`. Mutations call `queryClient.invalidateQueries` in `onSuccess`.
+- Admin menu or shop edits call `revalidatePublic()` so ISR pages refresh.
+- Never commit secrets. Env names are documented in `.env.example`.

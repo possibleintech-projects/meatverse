@@ -11,6 +11,10 @@ Shared types live in `src/types/`:
 - `menu.ts` — `MenuCategory`, `MenuItem`, `Combo`, `MenuFilterId`
 - `site.ts` — form fields and contact placeholders
 - `components.ts` — reused component props
+- `common.ts` — `ApiResponse<T>`
+- `checkout.ts` — cart, order, display board, shop state
+- `db.ts` — Supabase row shapes (snake_case)
+- `admin.ts` — admin menu and revenue views
 
 - Never use `any`. Use `unknown` and narrow it.
 - Type function parameters and return values.

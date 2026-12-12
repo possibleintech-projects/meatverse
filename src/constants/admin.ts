@@ -1,0 +1,88 @@
+import { ADMIN_ROUTES } from '@/constants/routes';
+
+export const ADMIN_ROLE = 'admin';
+
+export const ADMIN_NAV = [
+  { href: ADMIN_ROUTES.orders, label: 'Live', icon: 'flame' },
+  { href: ADMIN_ROUTES.payments, label: 'Payments', icon: 'card' },
+  { href: ADMIN_ROUTES.revenue, label: 'Revenue', icon: 'chart' },
+  { href: ADMIN_ROUTES.menu, label: 'Menu', icon: 'menu' },
+] as const;
+
+export const ADMIN_COPY = {
+  title: 'Meatverse Admin',
+  loginTitle: 'Admin login',
+  email: 'Email',
+  password: 'Password',
+  signIn: 'Sign in',
+  signingIn: 'Signing in…',
+  invalidLogin: 'Invalid email or password.',
+  signOut: 'Sign out',
+  shopOpen: 'Shop open',
+  shopClosed: 'Shop closed',
+  search: 'Search token, name, phone or dish',
+  searchMenu: 'Search dishes',
+  liveTitle: 'Live orders',
+  newOrders: 'New',
+  preparing: 'Preparing',
+  markPreparing: 'Start preparing',
+  markReady: 'Mark ready',
+  soundOn: 'Sound on',
+  soundOff: 'Enable sound',
+  noLive: 'No orders in the queue.',
+  paymentsTitle: 'Payments',
+  pendingTab: 'Pending',
+  failedTab: 'Failed',
+  noPayments: 'Nothing here.',
+  revenueTitle: 'Revenue',
+  revenueTotal: 'Total',
+  revenueOrders: 'Orders',
+  noRevenue: 'No ready orders in this range.',
+  from: 'From',
+  to: 'To',
+  menuTitle: 'Menu',
+  categories: 'Categories',
+  modifiers: 'Order modifiers',
+  modifiersHint: 'Shown on every dish when enabled. Price 0 means free.',
+  addons: 'Add-ons',
+  addCategory: 'Add category',
+  addItem: 'Add dish',
+  addAddon: 'Add add-on',
+  addModifier: 'Add modifier',
+  save: 'Save',
+  cancel: 'Cancel',
+  delete: 'Delete',
+  confirmDelete: 'Delete this permanently?',
+  active: 'Active',
+  inactive: 'Hidden',
+  name: 'Name',
+  price: 'Price (₹)',
+  note: 'Note',
+  slug: 'Slug',
+  hook: 'Hook line',
+  filter: 'Filter',
+  photo: 'Photo URL or path',
+  menuImage: 'Menu board URL or path',
+  dishImage: 'Dish poster URL or path',
+  loadError: 'Could not load data.',
+  saveError: 'Could not save. Try again.',
+  token: 'Token',
+  paidAt: 'Paid',
+  readyAt: 'Ready',
+} as const;
+
+export const REVENUE_PRESETS = [
+  { id: 'today', label: 'Today' },
+  { id: 'week', label: 'Week' },
+  { id: 'month', label: 'Month' },
+  { id: 'year', label: 'Year' },
+  { id: 'custom', label: 'Custom' },
+] as const;
+
+/** Short beep for a new paid order. */
+export const NEW_ORDER_ALERT = {
+  frequencyHz: 880,
+  durationMs: 350,
+  repeats: 3,
+  vibratePattern: [200, 100, 200],
+} as const;

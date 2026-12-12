@@ -91,6 +91,29 @@ export const PAGE_SEO = {
     description: `The full ${SITE.name} menu with prices: wings, popcorn chicken, chicken lollipop, zinger and Nashville burgers, fried chicken, tenders and shawaya in ${CITY}.`,
     path: ROUTES.menu,
   },
+  order: {
+    title: `Order & Pay Online in ${CITY} | ${SITE.name}`,
+    description: `Order fried chicken, zinger burgers and shawaya from ${SITE.name} ${CITY}. Pay with PhonePe and collect with your token.`,
+    path: ROUTES.order,
+  },
+  checkout: {
+    title: `Checkout | ${SITE.name}`,
+    description: `Confirm your ${SITE.name} order and pay with PhonePe.`,
+    path: ROUTES.checkout,
+    noIndex: true,
+  },
+  orderStatus: {
+    title: `Your token | ${SITE.name}`,
+    description: `Track your ${SITE.name} order token.`,
+    path: ROUTES.order,
+    noIndex: true,
+  },
+  display: {
+    title: `Token board | ${SITE.name}`,
+    description: `Live preparing and ready tokens at ${SITE.name}.`,
+    path: ROUTES.display,
+    noIndex: true,
+  },
   combos: {
     title: `Chicken Combos & Party Packs in ${CITY} | ${SITE.name}`,
     description: `Share-ready combos in ${CITY}: Party 12 wings, Mega Pop popcorn chicken, Family Bucket fried chicken, Tender Crew and full shawaya.`,

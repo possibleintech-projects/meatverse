@@ -49,3 +49,10 @@ export type MenuFilter = {
   id: MenuFilterId;
   label: string;
 };
+
+/** Active menu as served to the public site, from Supabase or the static fallback. */
+export type PublicMenu = {
+  categories: readonly MenuCategory[];
+  /** Global order modifiers (extra spicy, no mayo). Empty when none are enabled. */
+  modifiers: readonly MenuItem[];
+};

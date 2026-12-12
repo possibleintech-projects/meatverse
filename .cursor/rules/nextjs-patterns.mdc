@@ -1,14 +1,17 @@
 ---
-description: Next.js App Router patterns for the Meatverse static site
+description: Next.js App Router patterns for Meatverse
 globs: src/app/**/*.{ts,tsx}
 alwaysApply: false
 ---
 
 # Next.js App Router Patterns
 
-- Default to Server Components. Add `'use client'` only for motion, the mobile sheet, the lightbox, filters, and the static form shell.
+- Default to Server Components. Add `'use client'` only for interactivity (motion, sheets, cart, forms, admin tables).
 - Export page metadata through `pageMetadata()` in `src/lib/seo/page-metadata.ts`. Titles render as `Page · Meatverse`.
-- Keep `output: 'export'` until Supabase is requested.
-- Dynamic menu routes export `generateStaticParams`.
+- The app runs as a Next.js server (no static export). Public pages under `(site)` use ISR (`revalidate = 60` in `(site)/layout.tsx`).
+- Public menu data comes from `getPublicMenu()` in `src/lib/db/menu.ts`, which falls back to `src/data/menu.ts` when Supabase is not configured.
+- Dynamic menu routes export `generateStaticParams` with `dynamicParams = true`.
 - Add `loading.tsx` for route segments that fetch or stream. Root `loading.tsx` and `error.tsx` cover the static shell.
-- Do not add `(auth)` or `(admin)` groups in phase 1.
+- Route groups: `(site)` public pages with header/footer, `(admin)/admin` panel (white theme), `display/` TV board with no chrome.
+- `src/proxy.ts` gates `/admin/*` using the provider-free `authConfig`; never import the DB into the proxy. Panel layout re-checks `auth()`.
+- Auth is NextAuth v5 Credentials against the `admins` table (bcrypt). No Supabase Auth.

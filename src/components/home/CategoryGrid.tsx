@@ -6,12 +6,13 @@ import { DisplayTitle } from '@/components/motion/DisplayTitle';
 import { PageWidth } from '@/components/shared/PageWidth';
 import { COPY } from '@/constants/copy';
 import { categoryPath } from '@/constants/routes';
-import { MENU } from '@/data/menu';
+import { getPublicMenu } from '@/lib/db/menu';
 import { formatPrice } from '@/lib/menu/format-price';
 import { fromPrice } from '@/lib/menu/queries';
 import { categoryAlt } from '@/lib/seo/category-seo';
 
-export function CategoryGrid() {
+export async function CategoryGrid() {
+  const { categories } = await getPublicMenu();
   return (
     <section className="relative border-t border-line py-12 md:py-24 lg:py-24">
       <PageWidth>
@@ -22,7 +23,7 @@ export function CategoryGrid() {
           </RevealItem>
         </RevealGroup>
         <RevealGroup className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-3">
-          {MENU.map((category) => (
+          {categories.map((category) => (
             <RevealItem key={category.slug}>
               <Link
                 href={categoryPath(category.slug)}
