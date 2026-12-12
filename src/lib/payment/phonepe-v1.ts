@@ -62,11 +62,15 @@ export async function getPhonePeStatusV1(merchantOrderId: string): Promise<Payme
         'X-MERCHANT-ID': merchantId,
       },
     });
-    const raw = (await response.json()) as { success?: boolean; code?: string; data?: { state?: string; paymentState?: string } };
+    const raw = (await response.json()) as {
+      success?: boolean;
+      code?: string;
+      data?: { state?: string; paymentState?: string; amount?: number; transactionId?: string };
+    };
     const state = raw?.data?.state ?? raw?.data?.paymentState;
     const success = state === 'COMPLETED' || state === 'SUCCESS' || raw?.code === 'PAYMENT_SUCCESS';
     const failed = state === 'FAILED' || raw?.code === 'PAYMENT_ERROR' || raw?.code === 'PAYMENT_DECLINED';
-    return { success, state: failed ? 'FAILED' : state, raw };
+    return { success, state: failed ? 'FAILED' : state, amountInPaise: raw?.data?.amount, transactionId: raw?.data?.transactionId, raw };
   } catch (error) {
     return { success: false, state: 'ERROR', raw: { message: error instanceof Error ? error.message : PAYMENT_ERRORS.STATUS_FAILED } };
   }

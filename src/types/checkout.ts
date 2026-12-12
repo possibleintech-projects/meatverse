@@ -3,14 +3,6 @@ import type { SelectedAddon } from '@/types/db';
 export type OrderStatus = 'pending_payment' | 'paid' | 'preparing' | 'ready' | 'failed';
 export type PaymentStatus = 'pending' | 'paid' | 'failed';
 
-/** A dish or modifier the customer can pick in Order & pay. */
-export type OrderOption = {
-  id: string;
-  name: string;
-  priceInr: number;
-  note: string;
-};
-
 export type CartLine = {
   key: string;
   itemId: string;
@@ -28,7 +20,7 @@ export type CreateOrderInput = {
   lines: { itemId: string; qty: number; addonIds: string[] }[];
 };
 
-export type OrderLineView = {
+type OrderLineView = {
   id: string;
   name: string;
   categoryName: string;
@@ -56,8 +48,12 @@ export type OrderView = {
 };
 
 export type DisplayBoard = {
+  /** Oldest first. */
   preparing: number[];
+  /** Newest first: ready[0] is the token being called. */
   ready: number[];
+  /** Ready within the last minute: highlighted on the TV board. */
+  recent: number[];
 };
 
 export type ShopState = {

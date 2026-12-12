@@ -5,7 +5,7 @@ type PhonePeEnv = (typeof PHONEPE_ENVS)[keyof typeof PHONEPE_ENVS];
 
 let tokenCache: { accessToken: string; expiresAtMs: number } | null = null;
 
-export function getPhonePeEnv(): PhonePeEnv {
+function getPhonePeEnv(): PhonePeEnv {
   const env = (process.env.PHONEPE_ENV ?? PHONEPE_ENVS.SANDBOX).toUpperCase();
   return env === PHONEPE_ENVS.PRODUCTION ? PHONEPE_ENVS.PRODUCTION : PHONEPE_ENVS.SANDBOX;
 }
@@ -19,7 +19,7 @@ export function getPhonePeHosts() {
   return isPhonePeProductionV1() ? PHONEPE_HOSTS.production : PHONEPE_HOSTS.sandbox;
 }
 
-export function getPhonePeV2Credentials() {
+function getPhonePeV2Credentials() {
   return {
     clientId: process.env.PHONEPE_CLIENT_ID ?? '',
     clientSecret: process.env.PHONEPE_CLIENT_SECRET ?? '',

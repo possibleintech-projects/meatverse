@@ -12,5 +12,8 @@ export type CreatePaymentResult =
 export type PaymentStatusResult = {
   success: boolean;
   state?: string;
+  /** Amount PhonePe says was paid, in paise. Compared with the order total before a token is issued. */
+  amountInPaise?: number;
+  transactionId?: string;
   raw: unknown;
 };

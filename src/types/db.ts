@@ -73,7 +73,7 @@ export type OrderRow = {
   created_at: string;
 };
 
-export type OrderItemRow = {
+type OrderItemRow = {
   id: string;
   order_id: string;
   menu_item_id: string | null;

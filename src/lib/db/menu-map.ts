@@ -2,7 +2,7 @@ import { resolveMedia } from '@/lib/media/url';
 import type { AddonRow, CategoryRow, ItemRow } from '@/types/db';
 import type { MenuCategory, MenuFilterId, MenuItem } from '@/types/menu';
 
-export function toMenuItem(row: ItemRow): MenuItem {
+function toMenuItem(row: ItemRow): MenuItem {
   return {
     id: row.id,
     name: row.name,

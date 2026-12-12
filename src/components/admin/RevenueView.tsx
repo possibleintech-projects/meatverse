@@ -1,7 +1,7 @@
 'use client';
 
+import { PageHeader } from '@/components/admin/PageHeader';
 import { useMemo, useState } from 'react';
-import { adminTitle } from '@/components/admin/menu/fields';
 import { RangeCaption } from '@/components/admin/RangeCaption';
 import { RevenueRange } from '@/components/admin/RevenueRange';
 import { BarList } from '@/components/admin/revenue/BarList';
@@ -32,13 +32,13 @@ export function RevenueView() {
 
   return (
     <div className="space-y-3 md:space-y-4">
-      <h1 className={adminTitle}>{ADMIN_COPY.revenueTitle}</h1>
+      <PageHeader title={ADMIN_COPY.revenueTitle} description={ADMIN_COPY.pageSubtitles.revenue} />
       <RevenueRange value={range} onChange={setRange} />
       <RangeCaption range={range} previous={prev} />
       {current.isError ? <p className="text-sm text-neon-deep">{ADMIN_COPY.loadError}</p> : null}
       <KpiTiles stats={stats} previous={prevStats} previousLabel={shortRange(prev)} />
       <ChartCard title={ADMIN_COPY.revenueOverTime[stats.granularity]} aside={period}>
-        <ColumnChart points={stats.timeline} format={formatPrice} label={ADMIN_COPY.revenueOverTime[stats.granularity]} />
+        <ColumnChart points={stats.timeline} format={formatPrice} tone="green" label={ADMIN_COPY.revenueOverTime[stats.granularity]} />
       </ChartCard>
       <div className="grid gap-3 md:gap-4 lg:grid-cols-2">
         <ChartCard title={ADMIN_COPY.topDishes} aside={period}>

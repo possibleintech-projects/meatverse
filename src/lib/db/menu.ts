@@ -56,8 +56,3 @@ export async function getPublicCategory(slug: string): Promise<MenuCategory | un
   const { categories } = await getPublicMenu();
   return categories.find((category) => category.slug === slug);
 }
-
-/** True when ordering reads from the database (dish ids are real UUIDs). */
-export function isOrderingAvailable(): boolean {
-  return isSupabaseConfigured();
-}

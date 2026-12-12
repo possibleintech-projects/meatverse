@@ -44,6 +44,9 @@ export const STALE_MS = {
 } as const;
 
 /** Ready tokens leave the public display board after this many minutes. */
+/** A token that turned ready this recently pulses on the TV board. */
+export const RECENT_READY_SECONDS = 60;
+
 export const READY_DISPLAY_MINUTES = 10;
 
 /** India has no daylight saving, so the offset is fixed. */

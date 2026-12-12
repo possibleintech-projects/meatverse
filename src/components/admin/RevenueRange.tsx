@@ -31,11 +31,11 @@ export function RevenueRange({ value, onChange }: { value: Range; onChange: (ran
       </div>
       {preset === 'custom' ? (
         <div className="grid max-w-md grid-cols-2 gap-3">
-          <label className="text-xs font-bold uppercase tracking-button text-admin-muted">
+          <label className="text-xs font-semibold text-admin-muted">
             {ADMIN_COPY.from}
             <input type="date" value={value.from} max={value.to} onChange={(e) => e.target.value && onChange({ ...value, from: e.target.value })} className={inputClass} />
           </label>
-          <label className="text-xs font-bold uppercase tracking-button text-admin-muted">
+          <label className="text-xs font-semibold text-admin-muted">
             {ADMIN_COPY.to}
             <input type="date" value={value.to} min={value.from} onChange={(e) => e.target.value && onChange({ ...value, to: e.target.value })} className={inputClass} />
           </label>

@@ -19,14 +19,22 @@ type OrderCardProps = {
   children?: ReactNode;
 };
 
-const tokenLabel = 'text-[0.55rem] font-bold uppercase tracking-eyebrow text-admin-muted';
-const statusText = 'text-[0.55rem] font-bold uppercase tracking-button text-neon-deep lg:text-[0.65rem]';
+const tokenLabel = 'text-[0.65rem] font-semibold text-admin-muted';
+const statusText = 'text-[0.65rem] font-semibold lg:text-xs';
+
+/** Status word colour: waiting = amber, cooking = red, ready = green. */
+const STATUS_TONE: Partial<Record<OrderView['status'], string>> = {
+  paid: 'text-admin-amber-ink',
+  preparing: 'text-neon-deep',
+  ready: 'text-admin-green-ink',
+};
+const statusClass = (status: OrderView['status']) => cn(statusText, STATUS_TONE[status] ?? 'text-admin-muted');
 
 function Dishes({ order }: { order: OrderView }) {
   const count = order.items.reduce((sum, item) => sum + item.qty, 0);
   return (
     <details className="group">
-      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-button text-admin-ink lg:text-xs [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-[0.7rem] font-semibold text-admin-ink lg:text-xs [&::-webkit-details-marker]:hidden">
         {ADMIN_COPY.dishCount(count)}
         <ChevronDown className="size-3.5 shrink-0 text-admin-muted transition group-open:rotate-180" aria-hidden />
       </summary>
@@ -50,7 +58,7 @@ function Notes({ notes }: { notes: string | null }) {
 export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel = ADMIN_COPY.paidAt, time, timeOnly = false, children }: OrderCardProps) {
   const at = time ?? order.paidAt ?? order.createdAt;
   const when = `${timeLabel} ${timeOnly ? formatIstTime(at) : formatIstDateTime(at)}`.trim();
-  const frame = cn('min-w-0 rounded-xl border bg-admin-bg shadow-sm lg:rounded-2xl', highlight ? 'border-neon-deep ring-2 ring-neon/30' : 'border-admin-line');
+  const frame = cn('min-w-0 rounded-xl border bg-admin-bg shadow-sm lg:rounded-2xl', highlight ? 'border-neon-deep ring-2 ring-neon/30' : order.status === 'ready' ? 'border-admin-green/50 border-t-4 border-t-lime' : 'border-admin-line');
 
   if (layout === 'row') {
     return (
@@ -65,7 +73,7 @@ export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel
             {order.customerPhone ? <span className="ml-1.5 font-normal text-admin-muted">{order.customerPhone}</span> : null}
           </p>
           <p className="truncate text-[0.6rem] text-admin-muted lg:text-xs">
-            <span className={statusText}>{ORDER_STATUS_LABEL[order.status]}</span> · {when}
+            <span className={statusClass(order.status)}>{ORDER_STATUS_LABEL[order.status]}</span> · {when}
           </p>
           <Dishes order={order} />
           <Notes notes={order.notes} />
@@ -86,7 +94,7 @@ export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel
           <p className="font-display text-3xl font-black leading-none tabular-nums lg:text-4xl">{order.tokenNumber ?? '—'}</p>
         </div>
         <div className="min-w-0 text-right">
-          <p className={statusText}>{ORDER_STATUS_LABEL[order.status]}</p>
+          <p className={statusClass(order.status)}>{ORDER_STATUS_LABEL[order.status]}</p>
           <p className="mt-0.5 whitespace-nowrap text-[0.55rem] text-admin-muted lg:text-[0.65rem]">{when}</p>
         </div>
       </div>

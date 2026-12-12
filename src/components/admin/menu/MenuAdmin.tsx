@@ -1,6 +1,7 @@
 'use client';
 
-import { adminTitle } from '@/components/admin/menu/fields';
+import { PageHeader } from '@/components/admin/PageHeader';
+import { MenuSummary } from '@/components/admin/menu/MenuSummary';
 import { useState } from 'react';
 import { AdminSearch } from '@/components/admin/AdminSearch';
 import { CategoryCard } from '@/components/admin/menu/CategoryCard';
@@ -20,22 +21,23 @@ export function MenuAdmin() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className={adminTitle}>{ADMIN_COPY.menuTitle}</h1>
-        <NewCategoryForm />
-      </div>
+      <PageHeader title={ADMIN_COPY.menuTitle} description={ADMIN_COPY.pageSubtitles.menu} actions={<NewCategoryForm />} />
+      {data ? <MenuSummary menu={data} /> : null}
       <AdminSearch value={query} onChange={setQuery} placeholder={ADMIN_COPY.searchMenu} />
       {isError ? <p className="text-neon-deep">{ADMIN_COPY.loadError}</p> : null}
       {isPending ? <div className="h-40 animate-pulse rounded-2xl bg-admin-soft" /> : null}
       <section aria-label={ADMIN_COPY.categories} className="space-y-3">
-        <p className="text-xs text-admin-muted">{ADMIN_COPY.reorderHint}</p>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold md:text-xl">{ADMIN_COPY.categories}</h2>
+          <p className="text-xs text-admin-muted">{ADMIN_COPY.reorderHint}</p>
+        </div>
         {data?.categories.map((category, index) => (
           <CategoryCard key={category.id} category={category} query={query} index={index} count={categoryIds.length} onMove={(direction) => move('categories', categoryIds, index, direction)} />
         ))}
       </section>
       {data ? (
-        <section aria-labelledby="modifiers-title" className="rounded-2xl border border-admin-line p-4">
-          <h2 id="modifiers-title" className="font-display text-2xl font-black uppercase italic">{ADMIN_COPY.modifiers}</h2>
+        <section aria-labelledby="modifiers-title" className="rounded-2xl border border-admin-line bg-admin-bg p-4 shadow-sm md:p-5">
+          <h2 id="modifiers-title" className="text-lg font-bold md:text-xl">{ADMIN_COPY.modifiers}</h2>
           <p className="text-sm text-admin-muted">{ADMIN_COPY.modifiersHint}</p>
           <AddonRows addons={data.modifiers} run={run} reorderDisabled={Boolean(query.trim())} />
           <div className="mt-3">

@@ -36,11 +36,11 @@ export function LoginForm() {
 
   return (
     <form onSubmit={submit} className="mt-6 space-y-4">
-      <label className="block text-xs font-bold uppercase tracking-button text-admin-muted">
+      <label className="block text-xs font-semibold text-admin-muted">
         {ADMIN_COPY.email}
         <input name="email" type="email" required autoComplete="username" className={cn(adminInput, 'mt-1 min-h-12')} />
       </label>
-      <label className="block text-xs font-bold uppercase tracking-button text-admin-muted">
+      <label className="block text-xs font-semibold text-admin-muted">
         {ADMIN_COPY.password}
         <input name="password" type="password" required autoComplete="current-password" className={cn(adminInput, 'mt-1 min-h-12')} />
       </label>

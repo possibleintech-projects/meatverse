@@ -17,6 +17,7 @@ export const PHONEPE_HOSTS = {
 } as const;
 
 export const PAYMENT_ERRORS = {
+  ALREADY_STARTED: 'A payment for this order was already started. Please place a new order.',
   CREDENTIALS_MISSING:
     'PhonePe sandbox credentials are not configured. Set PHONEPE_CLIENT_ID and PHONEPE_CLIENT_SECRET.',
   PROD_CREDENTIALS_MISSING:

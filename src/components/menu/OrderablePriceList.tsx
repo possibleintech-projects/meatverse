@@ -23,7 +23,7 @@ type OrderablePriceListProps = {
 };
 
 const addClass =
-  'relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-neon/70 px-4 text-sm font-bold uppercase tracking-button transition hover:bg-neon-deep active:bg-neon-deep';
+  'relative inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-neon/70 px-3 text-xs font-bold uppercase tracking-button transition hover:bg-neon-deep active:bg-neon-deep md:min-h-11 md:gap-1.5 md:px-4 md:text-sm';
 
 /**
  * The category price list with Add / quantity controls. When the shop is closed it
@@ -67,15 +67,17 @@ export function OrderablePriceList({ category: initialCategory, initialMenu, ini
         {category.items.map((item) => {
           const qty = qtyOf(item.id);
           return (
-            <li key={item.id} className={cn('flex items-center justify-between gap-4 py-4 transition', qty > 0 && 'bg-neon-deep/5')}>
-              <PriceRowText item={item} />
-              <div className="flex shrink-0 flex-col items-end gap-2">
-                <p className="font-display text-3xl font-bold text-lime">{formatPrice(item.priceInr)}</p>
+            <li key={item.id} className={cn('flex items-center gap-3 py-3 transition md:gap-4 md:py-4', qty > 0 && 'bg-neon-deep/5')}>
+              <div className="min-w-0 flex-1">
+                <PriceRowText item={item} />
+              </div>
+              <p className="shrink-0 font-display text-2xl font-bold text-lime md:text-3xl">{formatPrice(item.priceInr)}</p>
+              <div className="shrink-0">
                 {qty > 0 && !hasOptions ? (
-                  <QtyStepper name={item.name} value={qty} onChange={(next) => setQty(lineKey(item.id, []), next)} />
+                  <QtyStepper name={item.name} value={qty} size="sm" onChange={(next) => setQty(lineKey(item.id, []), next)} />
                 ) : (
                   <button type="button" onClick={() => (hasOptions ? setPicking(item) : addToCart(item, 1, []))} aria-label={`${CHECKOUT_COPY.add}: ${item.name}`} className={addClass}>
-                    <Plus className="size-4" aria-hidden />
+                    <Plus className="size-3.5 md:size-4" aria-hidden />
                     {CHECKOUT_COPY.add}
                     {qty > 0 ? <span className="absolute -right-1 -top-1 inline-flex size-5 items-center justify-center rounded-full bg-lime text-xs font-bold text-background">{qty}</span> : null}
                   </button>

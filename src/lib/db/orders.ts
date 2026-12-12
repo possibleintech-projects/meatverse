@@ -1,5 +1,5 @@
 import 'server-only';
-import { NEXT_KITCHEN_STATUS, ORDER_STATUS, PAYMENT_STATUS, READY_DISPLAY_MINUTES } from '@/constants/orders';
+import { NEXT_KITCHEN_STATUS, ORDER_STATUS, PAYMENT_STATUS, READY_DISPLAY_MINUTES, RECENT_READY_SECONDS } from '@/constants/orders';
 import { ORDER_SELECT, toOrderView } from '@/lib/db/order-map';
 import { priceLines } from '@/lib/db/order-pricing';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -138,16 +138,20 @@ export function listPaymentIssues(): Promise<OrderView[]> {
   return listByStatus([ORDER_STATUS.pendingPayment, ORDER_STATUS.failed], 'created_at', false);
 }
 
+/**
+ * Revenue = money collected: every paid order (whatever its kitchen status) by IST payment time.
+ * Counting by payment, not by "Mark ready", means a forgotten tap never hides collected money.
+ */
 export async function listRevenue(from: string, to: string): Promise<OrderView[]> {
   const { start, end } = istDayBounds(from, to);
   const { data, error } = await supabaseAdmin()
     .from('orders')
     .select(ORDER_SELECT)
-    .eq('status', ORDER_STATUS.ready)
-    .gte('ready_at', start)
-    .lt('ready_at', end)
-    .order('ready_at', { ascending: false })
-    .limit(2000);
+    .eq('payment_status', PAYMENT_STATUS.paid)
+    .gte('paid_at', start)
+    .lt('paid_at', end)
+    .order('paid_at', { ascending: false })
+    .limit(5000);
   if (error) throw error;
   return (data as OrderWithItemsRow[]).map(toOrderView);
 }
@@ -172,6 +176,7 @@ export async function listOrdersCreated(from: string, to: string): Promise<Order
  */
 export async function getDisplayBoard(): Promise<DisplayBoard> {
   const readySince = new Date(Date.now() - READY_DISPLAY_MINUTES * 60_000).toISOString();
+  const recentSince = new Date(Date.now() - RECENT_READY_SECONDS * 1000).toISOString();
   const { data, error } = await supabaseAdmin()
     .from('orders')
     .select('token_number, status, ready_at')
@@ -184,8 +189,14 @@ export async function getDisplayBoard(): Promise<DisplayBoard> {
   const tokens = (match: (row: (typeof rows)[number]) => boolean) =>
     rows.filter(match).flatMap((row) => (row.token_number === null ? [] : [row.token_number]));
 
+  const readyRows = rows
+    .filter((row) => row.status === ORDER_STATUS.ready && (row.ready_at ?? '') >= readySince)
+    .sort((a, b) => (b.ready_at ?? '').localeCompare(a.ready_at ?? ''));
+  const numbers = (list: typeof rows) => list.flatMap((row) => (row.token_number === null ? [] : [row.token_number]));
+
   return {
     preparing: tokens((row) => row.status === ORDER_STATUS.preparing),
-    ready: tokens((row) => row.status === ORDER_STATUS.ready && (row.ready_at ?? '') >= readySince),
+    ready: numbers(readyRows),
+    recent: numbers(readyRows.filter((row) => (row.ready_at ?? '') >= recentSince)),
   };
 }

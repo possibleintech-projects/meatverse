@@ -1,10 +1,11 @@
 'use client';
 
+import { PageHeader } from '@/components/admin/PageHeader';
 import { useMemo, useState } from 'react';
 import { KitchenCard, PaymentsCard, StatusCard } from '@/components/admin/dashboard/RangeCards';
+import { DashSection } from '@/components/admin/dashboard/DashSection';
 import { LiveStrip } from '@/components/admin/dashboard/LiveStrip';
 import { MenuHealth } from '@/components/admin/dashboard/MenuHealth';
-import { adminTitle } from '@/components/admin/menu/fields';
 import { RangeCaption } from '@/components/admin/RangeCaption';
 import { RevenueRange } from '@/components/admin/RevenueRange';
 import { BarList } from '@/components/admin/revenue/BarList';
@@ -32,51 +33,63 @@ export function DashboardView() {
   const live = useLiveOrders();
   const menu = useAdminMenu();
 
-  const ready = useMemo(() => revenue.data?.orders ?? [], [revenue.data]);
-  const sales = useMemo(() => buildRevenueStats(ready, range.from, range.to), [ready, range]);
+  const paidOrders = useMemo(() => revenue.data?.orders ?? [], [revenue.data]);
+  const sales = useMemo(() => buildRevenueStats(paidOrders, range.from, range.to), [paidOrders, range]);
   const prevSales = useMemo(() => (prevRevenue.data ? buildRevenueStats(prevRevenue.data.orders, prev.from, prev.to) : undefined), [prevRevenue.data, prev]);
   const stats = useMemo(
-    () => buildDashboardStats({ live: live.data ?? [], created: overview.data ?? [], ready, menu: menu.data }),
-    [live.data, overview.data, ready, menu.data],
+    () => buildDashboardStats({ live: live.data ?? [], created: overview.data ?? [], paidOrders, menu: menu.data }),
+    [live.data, overview.data, paidOrders, menu.data],
   );
   const failed = revenue.isError || overview.isError || live.isError || menu.isError;
 
   const period = shortRange(range);
 
-  return (
-    <div className="space-y-3 md:space-y-4">
-      <h1 className={adminTitle}>{ADMIN_COPY.dashboardTitle}</h1>
-      <LiveStrip live={stats.live} />
-      <RevenueRange value={range} onChange={setRange} />
-      <RangeCaption range={range} previous={prev} />
-      {failed ? <p className="text-sm text-neon-deep">{ADMIN_COPY.loadError}</p> : null}
-      <KpiTiles stats={sales} previous={prevSales} previousLabel={shortRange(prev)} />
+  const section = ADMIN_COPY.sections;
 
-      <div className="grid gap-3 md:gap-4 lg:grid-cols-3">
-        <ChartCard title={ADMIN_COPY.revenueOverTime[sales.granularity]} aside={period} className="lg:col-span-2">
-          <ColumnChart points={sales.timeline} format={formatPrice} label={ADMIN_COPY.revenueOverTime[sales.granularity]} />
-        </ChartCard>
-        <PaymentsCard payments={stats.payments} period={period} />
+  return (
+    <div className="space-y-6 md:space-y-8">
+      <PageHeader title={ADMIN_COPY.dashboardTitle} description={ADMIN_COPY.dashboardSubtitle} />
+
+      <LiveStrip live={stats.live} />
+
+      <div className="space-y-2 rounded-2xl border border-admin-line bg-admin-soft/60 p-3 md:p-4">
+        <RevenueRange value={range} onChange={setRange} />
+        <RangeCaption range={range} previous={prev} />
+        {failed ? <p className="text-sm text-neon-deep">{ADMIN_COPY.loadError}</p> : null}
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
-        <StatusCard rows={stats.statusRows} period={period} />
-        <KitchenCard kitchen={stats.kitchen} period={period} />
-        <ChartCard title={ADMIN_COPY.peakHours} aside={period} className="md:col-span-2 lg:col-span-1">
+      <DashSection title={section.sales.title} description={section.sales.description}>
+        <KpiTiles stats={sales} previous={prevSales} previousLabel={shortRange(prev)} />
+        <ChartCard title={ADMIN_COPY.revenueOverTime[sales.granularity]} aside={period}>
+          <ColumnChart points={sales.timeline} format={formatPrice} tone="green" label={ADMIN_COPY.revenueOverTime[sales.granularity]} />
+        </ChartCard>
+      </DashSection>
+
+      <DashSection title={section.ops.title} description={section.ops.description}>
+        <div className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+          <PaymentsCard payments={stats.payments} period={period} />
+          <StatusCard rows={stats.statusRows} period={period} />
+          <KitchenCard kitchen={stats.kitchen} period={period} />
+        </div>
+        <ChartCard title={ADMIN_COPY.peakHours} aside={period}>
           <ColumnChart points={sales.peakHours} format={countFormat} showOrders={false} label={ADMIN_COPY.peakHours} />
         </ChartCard>
-      </div>
+      </DashSection>
 
-      <div className="grid gap-3 md:gap-4 lg:grid-cols-2">
-        <ChartCard title={ADMIN_COPY.topDishes} aside={period}>
-          <BarList rows={sales.topDishes} />
-        </ChartCard>
-        <ChartCard title={ADMIN_COPY.categoryRevenue} aside={period}>
-          <BarList rows={sales.categories} />
-        </ChartCard>
-      </div>
+      <DashSection title={section.dishes.title} description={section.dishes.description}>
+        <div className="grid gap-3 md:gap-4 lg:grid-cols-2">
+          <ChartCard title={ADMIN_COPY.topDishes} aside={period}>
+            <BarList rows={sales.topDishes} />
+          </ChartCard>
+          <ChartCard title={ADMIN_COPY.categoryRevenue} aside={period}>
+            <BarList rows={sales.categories} />
+          </ChartCard>
+        </div>
+      </DashSection>
 
-      <MenuHealth menu={stats.menu} />
+      <DashSection title={section.menu.title} description={section.menu.description}>
+        <MenuHealth menu={stats.menu} />
+      </DashSection>
     </div>
   );
 }

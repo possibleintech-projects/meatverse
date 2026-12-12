@@ -7,15 +7,19 @@ const slug = z.string().trim().min(1).max(80).regex(/^[a-z0-9-]+$/, 'Use lowerca
 /** Uploaded ImageKit URL, an existing /path, or empty. */
 const imageUrl = z.string().trim().max(500).refine((v) => v === '' || v.startsWith('/') || /^https:\/\//.test(v), 'Invalid image URL').default('');
 const price = z.number().int().min(0).max(100000);
+/** Required image: same rules, but never empty. */
+const requiredImage = imageUrl.refine((v) => v !== '', 'Upload a photo');
 
 export const categoryCreateSchema = z.object({
   slug,
   name: z.string().trim().min(1).max(80),
-  hook: z.string().trim().max(200).default(''),
+  hook: z.string().trim().min(1, 'Add a hook line').max(200),
   /** Not asked in the admin form; new categories default to their slug and show under "All". */
   filter: z.union([z.enum(filterIds), slug]).optional(),
-  photo: imageUrl,
+  photo: requiredImage,
+  /** Optional: when empty, the "View menu" board link is hidden on the site. */
   menu_image: imageUrl,
+  /** Optional: when empty, the "View story" poster link is hidden on the site. */
   dish_image: imageUrl,
   is_active: z.boolean().default(true),
 });

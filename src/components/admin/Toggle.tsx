@@ -23,7 +23,7 @@ export function Toggle({ checked, onChange, label, disabled, size = 'md' }: Togg
       className={cn(
         'relative inline-flex shrink-0 items-center rounded-full transition disabled:opacity-50',
         size === 'lg' ? 'h-9 w-16' : 'h-7 w-12',
-        checked ? 'bg-neon-deep' : 'bg-admin-line',
+        checked ? 'bg-admin-green' : 'bg-admin-line',
       )}
     >
       <span

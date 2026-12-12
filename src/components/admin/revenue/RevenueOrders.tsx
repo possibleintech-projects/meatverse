@@ -9,7 +9,7 @@ import { formatPrice } from '@/lib/menu/format-price';
 import { formatIstDateTime } from '@/lib/time/ist';
 import type { OrderView } from '@/types/checkout';
 
-/** Searchable list of the ready orders behind the numbers. */
+/** Searchable list of the paid orders behind the numbers. */
 export function RevenueOrders({ orders }: { orders: OrderView[] }) {
   const [query, setQuery] = useState('');
   const shown = orders.filter((order) => matchesOrder(order, query));
@@ -29,7 +29,7 @@ export function RevenueOrders({ orders }: { orders: OrderView[] }) {
             </div>
             <div className="shrink-0 text-right">
               <p className="font-display text-base font-bold md:text-lg">{formatPrice(order.totalInr)}</p>
-              <p className="text-[0.65rem] text-admin-muted md:text-xs">{formatIstDateTime(order.readyAt)}</p>
+              <p className="text-[0.65rem] text-admin-muted md:text-xs">{formatIstDateTime(order.paidAt)}</p>
             </div>
           </li>
         ))}

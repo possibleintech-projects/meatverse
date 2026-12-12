@@ -21,7 +21,7 @@ type ItemFormModalProps = {
 };
 
 const BADGES = Object.entries(BADGE_LABEL) as [MenuBadge, string][];
-const labelClass = 'text-xs font-bold uppercase tracking-button text-admin-muted';
+const labelClass = 'text-xs font-semibold text-admin-muted';
 
 export function ItemFormModal({ title, values, withBadge, onSave, onClose }: ItemFormModalProps) {
   const [name, setName] = useState(values.name);

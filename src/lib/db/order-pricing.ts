@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import type { CreateOrderInput } from '@/types/checkout';
 import type { AddonRow, CategoryRow, ItemRow, SelectedAddon } from '@/types/db';
 
-export type PricedLine = {
+type PricedLine = {
   menu_item_id: string;
   name: string;
   category_name: string;

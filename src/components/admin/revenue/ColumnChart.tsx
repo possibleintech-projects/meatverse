@@ -1,4 +1,6 @@
 import { ADMIN_COPY } from '@/constants/admin';
+import { TONE, type Tone } from '@/lib/admin/tones';
+import { cn } from '@/lib/utils/cn';
 import type { ChartPoint } from '@/types/admin';
 
 type ColumnChartProps = {
@@ -7,6 +9,8 @@ type ColumnChartProps = {
   /** Show order counts in the tooltip (off when the value already is a count). */
   showOrders?: boolean;
   label: string;
+  /** Single-series colour: green for money, red for counts. */
+  tone?: Tone;
 };
 
 const MAX_X_LABELS = 8;
@@ -20,7 +24,7 @@ function niceMax(value: number): number {
 }
 
 /** Single-series column chart: hairline grid, ≤24px columns with 4px rounded caps, peak labelled, hover/focus tooltip. */
-export function ColumnChart({ points, format, showOrders = true, label }: ColumnChartProps) {
+export function ColumnChart({ points, format, showOrders = true, label, tone = 'red' }: ColumnChartProps) {
   const peak = Math.max(0, ...points.map((point) => point.value));
   if (peak === 0) return <p className="py-10 text-center text-sm text-admin-muted">{ADMIN_COPY.noChartData}</p>;
 
@@ -44,7 +48,7 @@ export function ColumnChart({ points, format, showOrders = true, label }: Column
             const tip = `${point.detail}: ${format(point.value)}${showOrders ? ` · ${ADMIN_COPY.ordersCount(point.orders)}` : ''}`;
             return (
               <div key={point.key} tabIndex={0} aria-label={tip} className="group relative flex h-full min-w-0 flex-1 items-end justify-center outline-none">
-                <div className="w-full max-w-6 rounded-t bg-neon-deep transition-opacity group-hover:opacity-80 group-focus-visible:opacity-80" style={{ height }} />
+                <div className={cn('w-full max-w-6 rounded-t transition-opacity group-hover:opacity-80 group-focus-visible:opacity-80', TONE[tone].fill)} style={{ height }} />
                 {i === peakIndex ? (
                   <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1 whitespace-nowrap text-[0.6rem] font-bold tabular-nums text-admin-ink group-hover:invisible md:text-xs" style={{ bottom: height }}>
                     {format(point.value)}

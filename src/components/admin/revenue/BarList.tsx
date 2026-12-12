@@ -19,7 +19,7 @@ export function BarList({ rows }: { rows: RankedRow[] }) {
             </span>
           </div>
           <div className="mt-1 h-2 rounded-r bg-admin-soft md:h-2.5">
-            <div className="h-full rounded-r bg-neon-deep" style={{ width: `${(row.revenue / max) * 100}%` }} />
+            <div className="h-full rounded-r bg-admin-green" style={{ width: `${(row.revenue / max) * 100}%` }} />
           </div>
         </li>
       ))}

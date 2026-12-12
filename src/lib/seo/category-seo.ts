@@ -7,7 +7,7 @@ import { fromPrice } from '@/lib/menu/queries';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import type { MenuCategory } from '@/types/menu';
 
-export function categoryKeyword(category: MenuCategory): string {
+function categoryKeyword(category: MenuCategory): string {
   return CATEGORY_KEYWORD[category.slug] ?? category.name;
 }
 

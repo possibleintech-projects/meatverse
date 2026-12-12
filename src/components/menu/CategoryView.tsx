@@ -43,10 +43,12 @@ export function CategoryView({ category, menu, shop }: CategoryViewProps) {
               className="object-cover transition duration-700 group-hover:scale-105"
             />
           </div>
-          <div className="mt-4 flex flex-wrap gap-4">
-            <PosterLightbox src={category.dishImage} alt={storyAlt} label={COPY.viewStory} />
-            <PosterLightbox src={category.menuImage} alt={boardAlt} label={COPY.viewMenu} />
-          </div>
+          {category.dishImage || category.menuImage ? (
+            <div className="mt-4 flex flex-wrap gap-4">
+              {category.dishImage ? <PosterLightbox src={category.dishImage} alt={storyAlt} label={COPY.viewStory} /> : null}
+              {category.menuImage ? <PosterLightbox src={category.menuImage} alt={boardAlt} label={COPY.viewMenu} /> : null}
+            </div>
+          ) : null}
         </div>
         <div className={cn(category.foodLeads ? 'order-2 md:order-1 lg:order-1' : 'order-2')}>
           <OrderablePriceList category={category} initialMenu={menu} initialShop={shop} />

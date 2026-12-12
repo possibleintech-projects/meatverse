@@ -2,7 +2,7 @@ import { COPY } from '@/constants/copy';
 import { STORY_CHAPTERS, STORY_FINALE } from '@/constants/story';
 import { chapterReadingMinutes } from '@/lib/story/reading-time';
 
-export type StoryEntryKind = 'chapter' | 'finale';
+type StoryEntryKind = 'chapter' | 'finale';
 
 export type StoryEntry = {
   id: string;

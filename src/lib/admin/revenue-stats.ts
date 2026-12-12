@@ -64,7 +64,7 @@ function addTo(map: Map<string, RankedRow>, name: string, revenue: number, qty: 
   map.set(name, row);
 }
 
-/** Aggregates ready orders (bucketed by ready time, IST) for the revenue dashboard. */
+/** Aggregates paid orders (bucketed by IST payment time) for the revenue dashboard. */
 export function buildRevenueStats(orders: OrderView[], from: string, to: string): RevenueStats {
   const days = daysInRange(from, to);
   const granularity: RevenueStats['granularity'] = days === 1 ? 'hour' : days > MONTHLY_AFTER_DAYS ? 'month' : 'day';
@@ -77,7 +77,7 @@ export function buildRevenueStats(orders: OrderView[], from: string, to: string)
   let itemsSold = 0;
 
   for (const order of orders) {
-    const at = order.readyAt ?? order.paidAt ?? order.createdAt;
+    const at = order.paidAt ?? order.createdAt;
     const hour = istHour(at);
     const day = istDate(new Date(at));
     const key = granularity === 'hour' ? String(hour) : granularity === 'day' ? day : day.slice(0, 7);

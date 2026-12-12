@@ -14,10 +14,7 @@ export type WebhookBody = {
   success?: boolean;
 };
 
-const SUCCESS_EVENTS = ['checkout.order.completed', 'pg.order.completed'];
-const FAILED_EVENTS = ['checkout.order.failed', 'pg.order.failed'];
-const SUCCESS_STATES = ['COMPLETED', 'PAYMENT_SUCCESS', 'SUCCESS'];
-
+/** The webhook body is only trusted to say which order changed; sync-payment confirms the state. */
 export function extractMerchantOrderId(body: WebhookBody): string | undefined {
   return (
     body.payload?.originalMerchantOrderId ??
@@ -27,18 +24,4 @@ export function extractMerchantOrderId(body: WebhookBody): string | undefined {
     body.merchantOrderId ??
     body.merchantTransactionId
   );
-}
-
-export function extractTransactionId(body: WebhookBody): string | undefined {
-  return body.payload?.paymentDetails?.[0]?.transactionId ?? body.payload?.orderId ?? body.data?.transactionId;
-}
-
-export function isSuccessEvent(body: WebhookBody): boolean {
-  const state = body.payload?.state ?? body.data?.state ?? body.code;
-  return SUCCESS_EVENTS.includes(body.event ?? '') || SUCCESS_STATES.includes(state ?? '') || body.success === true;
-}
-
-export function isFailedEvent(body: WebhookBody): boolean {
-  const state = body.payload?.state ?? body.data?.state;
-  return FAILED_EVENTS.includes(body.event ?? '') || state === 'FAILED';
 }

@@ -28,7 +28,7 @@ export function istDate(date: Date = new Date()): string {
 }
 
 /** UTC instant for 00:00 IST on a YYYY-MM-DD day. */
-export function istStartOfDay(day: string): Date {
+function istStartOfDay(day: string): Date {
   return new Date(`${day}T00:00:00${IST.offset}`);
 }
 

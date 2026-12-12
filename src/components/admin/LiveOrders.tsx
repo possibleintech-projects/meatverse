@@ -1,11 +1,12 @@
 'use client';
 
+import { PageHeader } from '@/components/admin/PageHeader';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff } from 'lucide-react';
 import { AdminSearch } from '@/components/admin/AdminSearch';
 import { OrderCard } from '@/components/admin/OrderCard';
-import { adminButton, adminPill, adminTitle } from '@/components/admin/menu/fields';
+import { adminButton, adminPill } from '@/components/admin/menu/fields';
 import { ADMIN_COPY } from '@/constants/admin';
 import { API } from '@/constants/api';
 import { NEXT_KITCHEN_STATUS, ORDER_STATUS } from '@/constants/orders';
@@ -43,13 +44,16 @@ export function LiveOrders() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className={adminTitle}>{ADMIN_COPY.liveTitle}</h1>
-        <button type="button" onClick={toggle} aria-pressed={soundOn} title={soundOn ? ADMIN_COPY.soundMute : ADMIN_COPY.soundOff} className={cn(adminPill, 'inline-flex items-center gap-2 border', soundOn ? 'border-neon-deep text-neon-deep' : 'border-admin-line text-admin-muted')}>
-          {soundOn ? <Bell className="size-4" aria-hidden /> : <BellOff className="size-4" aria-hidden />}
-          {soundOn ? ADMIN_COPY.soundOn : ADMIN_COPY.soundOff}
-        </button>
-      </div>
+      <PageHeader
+        title={ADMIN_COPY.liveTitle}
+        description={ADMIN_COPY.pageSubtitles.live}
+        actions={
+          <button type="button" onClick={toggle} aria-pressed={soundOn} title={soundOn ? ADMIN_COPY.soundMute : ADMIN_COPY.soundOff} className={cn(adminPill, 'inline-flex items-center gap-2 border', soundOn ? 'border-neon-deep text-neon-deep' : 'border-admin-line text-admin-muted')}>
+            {soundOn ? <Bell className="size-4" aria-hidden /> : <BellOff className="size-4" aria-hidden />}
+            {soundOn ? ADMIN_COPY.soundOn : ADMIN_COPY.soundOff}
+          </button>
+        }
+      />
       <AdminSearch value={query} onChange={setQuery} placeholder={ADMIN_COPY.search} />
       {isError ? <p className="text-neon-deep">{ADMIN_COPY.loadError}</p> : null}
       {advance.isError ? <p role="alert" className="text-sm text-neon-deep">{advance.error.message}</p> : null}
@@ -63,7 +67,7 @@ export function LiveOrders() {
                 return (
                   <OrderCard key={order.id} order={order} layout="row" highlight={order.status === ORDER_STATUS.paid} timeOnly>
                     {next ? (
-                      <button type="button" disabled={busy} onClick={() => advance.mutate({ id: order.id, status: next })} className={cn(adminButton, 'px-2 text-center leading-tight bg-neon-deep text-admin-bg hover:bg-neon md:text-[0.65rem] lg:text-sm')}>
+                      <button type="button" disabled={busy} onClick={() => advance.mutate({ id: order.id, status: next })} className={cn(adminButton, 'px-2 text-center leading-tight text-admin-bg md:text-[0.65rem] lg:text-sm', next === ORDER_STATUS.ready ? 'bg-admin-green-ink hover:opacity-90' : 'bg-neon-deep hover:bg-neon')}>
                         {column.action}
                       </button>
                     ) : null}
@@ -74,7 +78,7 @@ export function LiveOrders() {
           </KitchenSection>
         ))}
       </div>
-      <KitchenSection title={ADMIN_COPY.readyToday} count={ready.length} empty={ADMIN_COPY.noReady}>
+      <KitchenSection title={ADMIN_COPY.readyToday} count={ready.length} empty={ADMIN_COPY.noReady} tone="text-admin-green-ink">
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4 md:gap-2 lg:gap-3 xl:grid-cols-5">
           {ready.map((order) => (
             <OrderCard key={order.id} order={order} timeLabel={ADMIN_COPY.readyAt} time={order.readyAt} timeOnly />
@@ -85,11 +89,11 @@ export function LiveOrders() {
   );
 }
 
-function KitchenSection({ title, count, empty, children }: { title: string; count: number; empty: string; children: ReactNode }) {
+function KitchenSection({ title, count, empty, tone = 'text-neon-deep', children }: { title: string; count: number; empty: string; tone?: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="min-w-0">
-      <h2 className="mb-2 text-xs font-bold uppercase tracking-eyebrow text-admin-muted md:mb-3 md:text-sm">
-        {title} <span className="text-neon-deep">({count})</span>
+      <h2 className="mb-2 text-xs font-semibold text-admin-muted md:mb-3 md:text-sm">
+        {title} <span className={tone}>({count})</span>
       </h2>
       {count === 0 ? <p className="rounded-2xl border border-dashed border-admin-line p-4 text-center text-xs text-admin-muted md:p-6 md:text-sm">{empty}</p> : children}
     </section>

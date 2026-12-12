@@ -17,9 +17,11 @@ export function PriceRowText({ item }: { item: MenuItem }) {
 
 function Row({ item }: { item: MenuItem }) {
   return (
-    <li className="flex items-center justify-between gap-4 py-4">
-      <PriceRowText item={item} />
-      <p className="font-display text-3xl font-bold text-lime">{formatPrice(item.priceInr)}</p>
+    <li className="flex items-center justify-between gap-3 py-3 md:gap-4 md:py-4">
+      <div className="min-w-0 flex-1">
+        <PriceRowText item={item} />
+      </div>
+      <p className="shrink-0 font-display text-2xl font-bold text-lime md:text-3xl">{formatPrice(item.priceInr)}</p>
     </li>
   );
 }

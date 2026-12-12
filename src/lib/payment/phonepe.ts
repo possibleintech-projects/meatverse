@@ -44,8 +44,9 @@ export async function getPhonePeStatus(merchantOrderId: string): Promise<Payment
       method: 'GET',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `${PHONEPE_V2.TOKEN_TYPE} ${token}` },
     });
-    const raw = (await response.json()) as { state?: string };
-    return { success: raw.state === PHONEPE_STATES.completed, state: raw.state, raw };
+    const raw = (await response.json()) as { state?: string; amount?: number; paymentDetails?: Array<{ transactionId?: string; state?: string }> };
+    const paid = raw.paymentDetails?.find((detail) => detail.state === PHONEPE_STATES.completed) ?? raw.paymentDetails?.[0];
+    return { success: raw.state === PHONEPE_STATES.completed, state: raw.state, amountInPaise: raw.amount, transactionId: paid?.transactionId, raw };
   } catch (error) {
     return { success: false, state: 'ERROR', raw: { message: error instanceof Error ? error.message : PAYMENT_ERRORS.STATUS_FAILED } };
   }

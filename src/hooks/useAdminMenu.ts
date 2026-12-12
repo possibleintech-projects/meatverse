@@ -22,7 +22,7 @@ const ROW: Record<Resource, (id: string) => string> = {
   addons: API.admin.addon,
 };
 
-export type MenuMutation =
+type MenuMutation =
   | { action: 'create'; resource: Resource; values: Record<string, unknown> }
   | { action: 'update'; resource: Resource; id: string; values: Record<string, unknown> }
   | { action: 'delete'; resource: Resource; id: string };
@@ -38,7 +38,7 @@ export function useAdminMenu() {
 }
 
 /** One mutation for every menu edit. Invalidates admin and public menu queries. */
-export function useMenuMutation() {
+function useMenuMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: send,
