@@ -6,5 +6,6 @@ export const QUERY_KEYS = {
   display: ['display'] as const,
   adminOrders: (view: string) => ['orders', 'admin', view] as const,
   revenue: (from: string, to: string) => ['orders', 'revenue', from, to] as const,
+  overview: (from: string, to: string) => ['orders', 'overview', from, to] as const,
   adminMenu: ['menu', 'admin'] as const,
 } as const;

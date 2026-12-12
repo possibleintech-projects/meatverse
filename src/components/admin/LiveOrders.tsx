@@ -1,15 +1,16 @@
 'use client';
 
 import { useMemo, useState, type ReactNode } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff } from 'lucide-react';
 import { AdminSearch } from '@/components/admin/AdminSearch';
 import { OrderCard } from '@/components/admin/OrderCard';
 import { adminButton, adminPill, adminTitle } from '@/components/admin/menu/fields';
 import { ADMIN_COPY } from '@/constants/admin';
 import { API } from '@/constants/api';
-import { NEXT_KITCHEN_STATUS, ORDER_STATUS, POLL_MS } from '@/constants/orders';
+import { NEXT_KITCHEN_STATUS, ORDER_STATUS } from '@/constants/orders';
 import { QUERY_KEYS } from '@/constants/query-keys';
+import { useLiveOrders } from '@/hooks/useRangeOrders';
 import { useNewOrderAlert } from '@/hooks/useNewOrderAlert';
 import { matchesOrder } from '@/lib/admin/filter-orders';
 import { apiFetch, jsonBody } from '@/lib/api/fetcher';
@@ -19,12 +20,7 @@ import type { OrderStatus, OrderView } from '@/types/checkout';
 export function LiveOrders() {
   const queryClient = useQueryClient();
   const [query, setQuery] = useState('');
-  const { data, isError } = useQuery({
-    queryKey: QUERY_KEYS.adminOrders('live'),
-    queryFn: () => apiFetch<OrderView[]>(`${API.admin.orders}?view=live`),
-    refetchInterval: POLL_MS.adminLive,
-    staleTime: 0,
-  });
+  const { data, isError } = useLiveOrders();
   const paidIds = useMemo(() => data?.filter((order) => order.status === ORDER_STATUS.paid).map((order) => order.id), [data]);
   const { soundOn, toggle } = useNewOrderAlert(paidIds);
 

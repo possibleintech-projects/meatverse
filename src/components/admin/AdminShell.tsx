@@ -4,14 +4,14 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
-import { BarChart3, CreditCard, Flame, LogOut, PanelLeftClose, PanelLeftOpen, UtensilsCrossed } from 'lucide-react';
+import { BarChart3, CreditCard, Flame, LayoutDashboard, LogOut, PanelLeftClose, PanelLeftOpen, UtensilsCrossed } from 'lucide-react';
 import { ShopToggle } from '@/components/admin/ShopToggle';
 import { ADMIN_COPY, ADMIN_NAV } from '@/constants/admin';
 import { ADMIN_ROUTES } from '@/constants/routes';
 import { SITE } from '@/constants/site';
 import { cn } from '@/lib/utils/cn';
 
-const ICONS = { flame: Flame, card: CreditCard, chart: BarChart3, menu: UtensilsCrossed } as const;
+const ICONS = { dashboard: LayoutDashboard, flame: Flame, card: CreditCard, chart: BarChart3, menu: UtensilsCrossed } as const;
 const WIDE_QUERY = '(min-width: 1024px)';
 
 /** auto = icons only on tablets, full labels from lg; the toggle pins open/closed. */
@@ -48,7 +48,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <PanelLeftClose className={cn('size-4', { auto: 'hidden lg:block', open: 'block', closed: 'hidden' }[mode])} aria-hidden />
             <PanelLeftOpen className={cn('size-4', { auto: 'lg:hidden', open: 'hidden', closed: 'block' }[mode])} aria-hidden />
           </button>
-          <Link href={ADMIN_ROUTES.orders} className="truncate font-display text-base font-black uppercase italic md:text-xl">
+          <Link href={ADMIN_ROUTES.dashboard} className="truncate font-display text-base font-black uppercase italic md:text-xl">
             {SITE.nameUpper}
             <span className="text-neon-deep">.</span>
           </Link>

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils/cn';
 
 /** Only same-site admin paths are allowed as a post-login destination. */
 function safeCallback(value: string | null): string {
-  return value && value.startsWith(ADMIN_ROUTES.root) && !value.startsWith('//') ? value : ADMIN_ROUTES.orders;
+  return value && value.startsWith(ADMIN_ROUTES.root) && !value.startsWith('//') ? value : ADMIN_ROUTES.dashboard;
 }
 
 export function LoginForm() {

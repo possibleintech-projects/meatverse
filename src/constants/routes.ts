@@ -17,6 +17,7 @@ export const ROUTES = {
 export const ADMIN_ROUTES = {
   root: '/admin',
   login: '/admin/login',
+  dashboard: '/admin/dashboard',
   orders: '/admin/orders',
   payments: '/admin/payments',
   revenue: '/admin/revenue',

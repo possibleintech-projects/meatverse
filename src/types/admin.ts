@@ -3,7 +3,23 @@ import type { OrderView } from '@/types/checkout';
 
 export type AdminOrdersView = 'live' | 'payments' | 'revenue';
 
-export type RevenuePreset = 'today' | 'week' | 'month' | 'year' | 'custom';
+export type RevenuePreset = 'today' | 'yesterday' | 'week' | 'month' | 'year' | 'custom';
+
+export type ChartPoint = { key: string; label: string; detail: string; value: number; orders: number };
+
+export type RankedRow = { name: string; revenue: number; qty: number };
+
+export type RevenueStats = {
+  revenue: number;
+  orders: number;
+  avgOrder: number;
+  itemsSold: number;
+  granularity: 'hour' | 'day' | 'month';
+  timeline: ChartPoint[];
+  peakHours: ChartPoint[];
+  topDishes: RankedRow[];
+  categories: RankedRow[];
+};
 
 export type RevenueSummary = {
   orders: OrderView[];
@@ -16,4 +32,14 @@ export type AdminCategory = CategoryRow & { items: ItemRow[]; addons: AddonRow[]
 export type AdminMenu = {
   categories: AdminCategory[];
   modifiers: AddonRow[];
+};
+
+export type CountRow = { label: string; value: number };
+
+export type DashboardStats = {
+  live: { queue: number; preparing: number; readyToday: number; longestWaitMin: number | null };
+  statusRows: CountRow[];
+  payments: { paid: number; pending: number; failed: number; successRate: number | null; lostInr: number };
+  kitchen: { avgWaitMin: number | null; avgPrepMin: number | null; avgTotalMin: number | null };
+  menu: { categories: [number, number]; dishes: [number, number]; addons: [number, number]; unsold: string[] };
 };

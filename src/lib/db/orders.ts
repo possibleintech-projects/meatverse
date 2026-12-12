@@ -152,6 +152,20 @@ export async function listRevenue(from: string, to: string): Promise<OrderView[]
   return (data as OrderWithItemsRow[]).map(toOrderView);
 }
 
+/** Every order created in the IST range, any status: feeds payment and order-status numbers on the dashboard. */
+export async function listOrdersCreated(from: string, to: string): Promise<OrderView[]> {
+  const { start, end } = istDayBounds(from, to);
+  const { data, error } = await supabaseAdmin()
+    .from('orders')
+    .select(ORDER_SELECT)
+    .gte('created_at', start)
+    .lt('created_at', end)
+    .order('created_at', { ascending: false })
+    .limit(5000);
+  if (error) throw error;
+  return (data as OrderWithItemsRow[]).map(toOrderView);
+}
+
 /**
  * Today's tokens for the public board. Preparing lists only orders the kitchen has started
  * (paid-but-not-started orders are not shown). Ready tokens drop off after READY_DISPLAY_MINUTES.
