@@ -23,7 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page(ROUTES.menu, SITEMAP_PRIORITY.menu, 'weekly'),
     ...categories.map((category) => page(categoryPath(category.slug), SITEMAP_PRIORITY.category, 'weekly')),
     page(ROUTES.combos, SITEMAP_PRIORITY.combos, 'weekly'),
-    page(ROUTES.order, SITEMAP_PRIORITY.menu, 'weekly'),
     page(ROUTES.contact, SITEMAP_PRIORITY.contact, 'monthly'),
     page(ROUTES.about, SITEMAP_PRIORITY.about, 'monthly'),
     page(ROUTES.story, SITEMAP_PRIORITY.story, 'monthly'),

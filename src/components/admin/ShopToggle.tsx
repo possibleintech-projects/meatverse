@@ -23,11 +23,11 @@ export function ShopToggle() {
   const isOpen = mutation.isPending ? Boolean(mutation.variables) : Boolean(data?.isOpen);
 
   return (
-    <div className={cn('inline-flex min-h-11 items-center gap-3 rounded-full border px-3', isOpen ? 'border-neon/40 bg-neon/5' : 'border-admin-line bg-admin-soft')}>
-      <span className={cn('text-xs font-bold uppercase tracking-button', isOpen ? 'text-neon-deep' : 'text-admin-muted')}>
+    <div className={cn('inline-flex min-h-9 items-center gap-2 rounded-full border pl-2.5 pr-1 md:min-h-10 md:gap-3 md:pl-3', isOpen ? 'border-neon/40 bg-neon/5' : 'border-admin-line bg-admin-soft')}>
+      <span className={cn('text-[0.6rem] font-bold uppercase tracking-button md:text-xs', isOpen ? 'text-neon-deep' : 'text-admin-muted')}>
         {isOpen ? ADMIN_COPY.shopOpen : ADMIN_COPY.shopClosed}
       </span>
-      <Toggle size="lg" checked={isOpen} disabled={!data || mutation.isPending} label={ADMIN_COPY.shopOpen} onChange={(next) => mutation.mutate(next)} />
+      <Toggle checked={isOpen} disabled={!data || mutation.isPending} label={ADMIN_COPY.shopOpen} onChange={(next) => mutation.mutate(next)} />
     </div>
   );
 }

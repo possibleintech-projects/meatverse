@@ -6,8 +6,10 @@
  *   npm run db:seed
  *
  * Needs NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and, for the admin,
- * ADMIN_EMAIL + ADMIN_PASSWORD_HASH (from `npm run admin:hash -- "password"`).
+ * ADMIN_EMAIL + ADMIN_PASSWORD. The password is bcrypt-hashed here; only the hash
+ * is stored in the database. Run `npm run db:push` first so the tables exist.
  */
+import bcrypt from 'bcryptjs';
 import { createClient } from '@supabase/supabase-js';
 import { MENU } from '../src/data/menu';
 
@@ -106,14 +108,15 @@ async function seedMenu() {
 
 async function seedAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  const hash = process.env.ADMIN_PASSWORD_HASH?.trim();
-  if (!email || !hash) {
-    console.log('• Skipped admin: set ADMIN_EMAIL and ADMIN_PASSWORD_HASH to create one.');
+  const password = process.env.ADMIN_PASSWORD ?? '';
+  if (!email || !password) {
+    console.log('• Skipped admin: set ADMIN_EMAIL and ADMIN_PASSWORD to create one.');
     return;
   }
-  if (!hash.startsWith('$2')) throw new Error('ADMIN_PASSWORD_HASH must be a bcrypt hash. Run: npm run admin:hash -- "password"');
+  if (password.length < 10) throw new Error('ADMIN_PASSWORD must be at least 10 characters.');
+  const hash = await bcrypt.hash(password, 12);
   await must(db.from('admins').upsert({ email, password_hash: hash, role: 'admin' }, { onConflict: 'email' }), 'admin');
-  console.log(`✓ Admin ${email}`);
+  console.log(`✓ Admin ${email} (password set from ADMIN_PASSWORD)`);
 }
 
 async function main() {

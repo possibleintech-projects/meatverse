@@ -4,6 +4,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { categoryPath, ROUTES } from '@/constants/routes';
 import { BREADCRUMB_LABEL, PAGE_SEO } from '@/constants/seo';
 import { getPublicCategory, getPublicMenu } from '@/lib/db/menu';
+import { getShopState } from '@/lib/db/shop';
 import { breadcrumbJsonLd, categoryJsonLd } from '@/lib/seo/json-ld';
 import { categoryMetadata } from '@/lib/seo/category-seo';
 import { pageMetadata } from '@/lib/seo/page-metadata';
@@ -29,7 +30,11 @@ export async function generateMetadata({ params }: CategoryPageProps) {
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
-  const category = await getPublicCategory(slug);
+  const [category, menu, shop] = await Promise.all([
+    getPublicCategory(slug),
+    getPublicMenu(),
+    getShopState().catch(() => ({ isOpen: false })),
+  ]);
   if (!category) notFound();
 
   const breadcrumbs = breadcrumbJsonLd([
@@ -41,7 +46,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   return (
     <>
       <JsonLd data={[categoryJsonLd(category), breadcrumbs]} />
-      <CategoryView category={category} />
+      <CategoryView category={category} menu={menu} shop={shop} />
     </>
   );
 }

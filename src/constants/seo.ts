@@ -91,11 +91,6 @@ export const PAGE_SEO = {
     description: `The full ${SITE.name} menu with prices: wings, popcorn chicken, chicken lollipop, zinger and Nashville burgers, fried chicken, tenders and shawaya in ${CITY}.`,
     path: ROUTES.menu,
   },
-  order: {
-    title: `Order & Pay Online in ${CITY} | ${SITE.name}`,
-    description: `Order fried chicken, zinger burgers and shawaya from ${SITE.name} ${CITY}. Pay with PhonePe and collect with your token.`,
-    path: ROUTES.order,
-  },
   checkout: {
     title: `Checkout | ${SITE.name}`,
     description: `Confirm your ${SITE.name} order and pay with PhonePe.`,

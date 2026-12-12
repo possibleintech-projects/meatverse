@@ -1,5 +1,6 @@
 'use client';
 
+import { adminTitle } from '@/components/admin/menu/fields';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AdminSearch } from '@/components/admin/AdminSearch';
@@ -27,7 +28,7 @@ export function RevenueView() {
 
   return (
     <div className="space-y-4">
-      <h1 className="font-display text-3xl font-black uppercase italic">{ADMIN_COPY.revenueTitle}</h1>
+      <h1 className={adminTitle}>{ADMIN_COPY.revenueTitle}</h1>
       <RevenueRange value={range} onChange={setRange} />
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-admin-ink p-4 text-admin-bg">

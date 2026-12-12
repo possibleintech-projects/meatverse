@@ -14,11 +14,16 @@ The site runs as a Next.js server app with Supabase as the database (no Supabase
 
 ### Setup
 
-1. Copy `.env.example` to `.env.local` and fill in Supabase, `AUTH_SECRET`, PhonePe sandbox keys and callback credentials.
-2. Apply the schema: run `supabase/migrations/20261212000000_orders_admin.sql` in the Supabase SQL editor (or `supabase db push`).
-3. Create the admin password hash: `npm run admin:hash -- "a-strong-password"` and paste the output into `.env.local`.
-4. Seed the menu and admin: `npm run db:seed`. Re-running is safe; it never overwrites menu edits made in the admin.
-5. In the PhonePe dashboard, set the webhook to `https://<your-domain>/api/payment/phonepe/callback` with the same username / password as `PHONEPE_CALLBACK_USERNAME` / `PHONEPE_CALLBACK_PASSWORD`.
+1. Copy `.env.example` to `.env.local` and fill in Supabase, `AUTH_SECRET`, `ADMIN_EMAIL` / `ADMIN_PASSWORD`, PhonePe sandbox keys and callback credentials.
+2. Apply the schema with the Supabase CLI:
+   ```bash
+   supabase login        # or npm run db:login
+   supabase link         # or npm run db:link — pick the Meatverse project, enter the DB password
+   supabase db push      # or npm run db:push — applies supabase/migrations/*
+   ```
+   New schema changes go in a new file under `supabase/migrations/` (`supabase migration new <name>`), then `supabase db push` again.
+3. Seed the menu and admin: `npm run db:seed`. The admin password is hashed with bcrypt before it is stored. Re-running is safe: it never overwrites menu edits made in the admin, and it resets the admin password to the current `ADMIN_PASSWORD`.
+4. In the PhonePe dashboard, set the webhook to `https://<your-domain>/api/payment/phonepe/callback` with the same username / password as `PHONEPE_CALLBACK_USERNAME` / `PHONEPE_CALLBACK_PASSWORD`.
 
 Without Supabase env vars the public site still builds from `src/data/menu.ts`, and Order & pay shows as closed.
 

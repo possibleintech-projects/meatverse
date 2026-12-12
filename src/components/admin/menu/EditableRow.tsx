@@ -1,52 +1,57 @@
 'use client';
 
-import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { Toggle } from '@/components/admin/Toggle';
-import { adminInput, toPrice } from '@/components/admin/menu/fields';
+import { ItemFormModal, type RowChanges, type RowValues } from '@/components/admin/menu/ItemFormModal';
 import { ADMIN_COPY } from '@/constants/admin';
+import { BADGE_LABEL } from '@/constants/copy';
+import { formatPrice } from '@/lib/menu/format-price';
 import { cn } from '@/lib/utils/cn';
 
+export type { RowChanges };
+
 type EditableRowProps = {
-  name: string;
-  priceInr: number;
-  note: string;
+  values: RowValues;
+  editTitle: string;
+  withBadge?: boolean;
   active: boolean;
-  onSave: (values: { name?: string; price_inr?: number; note?: string }) => void;
+  onSave: (changes: RowChanges) => Promise<boolean>;
   onToggle: (next: boolean) => void;
   onDelete: () => void;
+  /** Optional up / down arrows. */
+  reorder?: ReactNode;
 };
 
-/** Inline editor for a dish, add-on or modifier. Saves a field when it loses focus. */
-export function EditableRow({ name, priceInr, note, active, onSave, onToggle, onDelete }: EditableRowProps) {
-  const [draft, setDraft] = useState({ name, price: String(priceInr), note });
+const iconButton = 'inline-flex size-11 items-center justify-center rounded-full text-admin-muted transition';
 
-  const commit = () => {
-    const price = toPrice(draft.price);
-    const changes: { name?: string; price_inr?: number; note?: string } = {};
-    if (draft.name.trim() && draft.name.trim() !== name) changes.name = draft.name.trim();
-    if (price !== null && price !== priceInr) changes.price_inr = price;
-    if (draft.note.trim() !== note) changes.note = draft.note.trim();
-    if (Object.keys(changes).length > 0) onSave(changes);
-  };
+/** A dish, add-on or modifier: details, visibility switch, order arrows, edit and delete. */
+export function EditableRow({ values, editTitle, withBadge = false, active, onSave, onToggle, onDelete, reorder }: EditableRowProps) {
+  const [editing, setEditing] = useState(false);
 
   return (
-    <li className={cn('grid grid-cols-[1fr_6rem] gap-2 py-3 sm:grid-cols-[1fr_6rem_1fr_auto] sm:items-center', !active && 'opacity-60')}>
-      <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} onBlur={commit} aria-label={ADMIN_COPY.name} className={adminInput} />
-      <input value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} onBlur={commit} inputMode="numeric" aria-label={ADMIN_COPY.price} className={adminInput} />
-      <input value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} onBlur={commit} placeholder={ADMIN_COPY.note} aria-label={ADMIN_COPY.note} className={cn(adminInput, 'col-span-2 sm:col-span-1')} />
-      <div className="col-span-2 flex items-center justify-end gap-3 sm:col-span-1">
-        <span className="text-xs font-bold uppercase tracking-button text-admin-muted">{active ? ADMIN_COPY.active : ADMIN_COPY.inactive}</span>
-        <Toggle checked={active} onChange={onToggle} label={`${ADMIN_COPY.active}: ${name}`} />
-        <button
-          type="button"
-          onClick={() => window.confirm(ADMIN_COPY.confirmDelete) && onDelete()}
-          className="inline-flex size-11 items-center justify-center rounded-full text-admin-muted transition hover:bg-neon/10 hover:text-neon-deep"
-        >
+    <li className={cn('flex flex-wrap items-center gap-x-3 gap-y-2 py-3', !active && 'opacity-60')}>
+      <div className="min-w-0 flex-1 basis-48">
+        {values.badge ? <p className="text-[0.65rem] font-bold uppercase tracking-eyebrow text-neon-deep">{BADGE_LABEL[values.badge]}</p> : null}
+        <p className="font-semibold leading-snug">
+          {values.name} <span className="ml-1 font-display text-lg font-bold">{formatPrice(values.priceInr)}</span>
+        </p>
+        {values.note ? <p className="text-xs text-admin-muted">{values.note}</p> : null}
+      </div>
+      <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+        {reorder ? <span className="mr-auto sm:mr-1">{reorder}</span> : null}
+        <span className="hidden text-xs font-bold uppercase tracking-button text-admin-muted sm:inline">{active ? ADMIN_COPY.active : ADMIN_COPY.inactive}</span>
+        <Toggle checked={active} onChange={onToggle} label={`${ADMIN_COPY.active}: ${values.name}`} />
+        <button type="button" onClick={() => setEditing(true)} className={cn(iconButton, 'hover:bg-admin-soft hover:text-admin-ink')}>
+          <Pencil className="size-4" aria-hidden />
+          <span className="sr-only">{`${ADMIN_COPY.edit}: ${values.name}`}</span>
+        </button>
+        <button type="button" onClick={onDelete} className={cn(iconButton, 'hover:bg-neon/10 hover:text-neon-deep')}>
           <Trash2 className="size-4" aria-hidden />
-          <span className="sr-only">{ADMIN_COPY.delete}</span>
+          <span className="sr-only">{`${ADMIN_COPY.delete}: ${values.name}`}</span>
         </button>
       </div>
+      {editing ? <ItemFormModal title={editTitle} values={values} withBadge={withBadge} onSave={onSave} onClose={() => setEditing(false)} /> : null}
     </li>
   );
 }

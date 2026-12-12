@@ -9,8 +9,6 @@ import { MenuDropdown } from '@/components/layout/MenuDropdown';
 import { MobileNav } from '@/components/layout/MobileNav';
 import { PageWidth } from '@/components/shared/PageWidth';
 import { OrderButton } from '@/components/shared/OrderButton';
-import { OrderPayLink } from '@/components/shared/OrderPayLink';
-import { CHECKOUT_COPY } from '@/constants/checkout-copy';
 import { COPY } from '@/constants/copy';
 import { NAV_LINKS } from '@/constants/nav';
 import { ROUTES } from '@/constants/routes';
@@ -59,8 +57,7 @@ export function Header({ categories }: { categories: readonly NavCategory[] }) {
           </nav>
           <div className="flex shrink-0 items-center gap-2 sm:gap-4 md:ml-2 lg:ml-2">
             <span className="hidden h-6 w-px bg-line md:block" aria-hidden />
-            <OrderButton variant="outline" label={CHECKOUT_COPY.bulkLabel} className="hidden min-h-11 px-5 text-sm lg:inline-flex" />
-            <OrderPayLink showCount className="min-h-10 px-3 text-[0.625rem] sm:min-h-11 sm:px-5 sm:text-sm" />
+            <OrderButton variant="outline" className="min-h-10 px-2.5 text-[0.625rem] sm:min-h-11 sm:px-5 sm:text-sm" />
             <button
               type="button"
               className="inline-flex size-10 shrink-0 items-center justify-center sm:size-11 md:hidden"

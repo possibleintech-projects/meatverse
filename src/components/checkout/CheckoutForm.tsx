@@ -58,29 +58,29 @@ export function CheckoutForm({ disabled }: { disabled: boolean }) {
   const busy = pay.isPending || pay.isSuccess;
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
-      <label className="block text-sm font-semibold">
+    <form onSubmit={submit} noValidate className="space-y-4 md:space-y-5">
+      <label className="block text-xs font-semibold md:text-sm">
         {CHECKOUT_COPY.name}
         <RequiredMark />
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={CHECKOUT_LIMITS.nameMax} autoComplete="name" placeholder={CHECKOUT_COPY.namePlaceholder} aria-invalid={Boolean(errors.name)} aria-describedby="checkout-name-error" className={cn(fieldClass, errors.name ? 'border-neon' : 'border-line')} />
         <FieldError id="checkout-name-error" message={errors.name} />
       </label>
-      <label className="block text-sm font-semibold">
+      <label className="block text-xs font-semibold md:text-sm">
         {CHECKOUT_COPY.phone}
         <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder={CHECKOUT_COPY.phonePlaceholder} aria-invalid={Boolean(errors.phone)} aria-describedby="checkout-phone-error" className={cn(fieldClass, errors.phone ? 'border-neon' : 'border-line')} />
         <FieldError id="checkout-phone-error" message={errors.phone} />
       </label>
-      <label className="block text-sm font-semibold">
+      <label className="block text-xs font-semibold md:text-sm">
         {CHECKOUT_COPY.notes}
         <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={CHECKOUT_LIMITS.notesMax} rows={2} placeholder={CHECKOUT_COPY.notesPlaceholder} className={cn(fieldClass, 'border-line py-3')} />
       </label>
-      <p className="text-sm text-muted">{CHECKOUT_COPY.pickup}</p>
+      <p className="text-xs leading-relaxed text-muted md:text-sm">{CHECKOUT_COPY.pickup}</p>
       {pay.isError ? (
         <p role="alert" className="rounded-2xl border border-neon/50 bg-neon-deep/10 p-3 text-sm text-neon">
           {pay.error.message || CHECKOUT_COPY.orderFailed}
         </p>
       ) : null}
-      <button type="submit" disabled={disabled || busy || lines.length === 0} className="inline-flex min-h-14 w-full items-center justify-center rounded-full bg-neon-deep px-6 text-base font-bold uppercase tracking-button glow-neon transition hover:bg-neon disabled:cursor-not-allowed disabled:opacity-50">
+      <button type="submit" disabled={disabled || busy || lines.length === 0} className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-neon-deep px-6 text-sm font-bold md:min-h-14 md:text-base uppercase tracking-button glow-neon transition hover:bg-neon disabled:cursor-not-allowed disabled:opacity-50">
         {busy ? CHECKOUT_COPY.paying : CHECKOUT_COPY.pay}
       </button>
     </form>

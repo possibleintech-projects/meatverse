@@ -17,9 +17,9 @@ export function CheckoutView({ initialShop }: { initialShop: ShopState }) {
 
   if (lines.length === 0) {
     return (
-      <div className="mt-8 rounded-2xl border border-line bg-surface p-6">
-        <p className="text-muted">{CHECKOUT_COPY.cartEmpty}</p>
-        <Link href={ROUTES.order} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-neon-deep px-5 text-sm font-bold uppercase tracking-button">
+      <div className="mt-5 rounded-2xl border border-line bg-surface p-5 md:mt-8 md:p-6">
+        <p className="text-sm text-muted md:text-base">{CHECKOUT_COPY.cartEmpty}</p>
+        <Link href={ROUTES.menu} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-neon-deep px-5 text-sm font-bold uppercase tracking-button">
           {CHECKOUT_COPY.backToOrder}
         </Link>
       </div>
@@ -27,7 +27,7 @@ export function CheckoutView({ initialShop }: { initialShop: ShopState }) {
   }
 
   return (
-    <div className="mt-8 grid gap-8 md:grid-cols-[1.2fr_1fr]">
+    <div className="mt-5 grid gap-6 md:mt-8 md:grid-cols-[1.2fr_1fr] md:gap-8">
       <section aria-label={CHECKOUT_COPY.cartTitle}>
         <CartLines />
       </section>

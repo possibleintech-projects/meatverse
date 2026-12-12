@@ -15,10 +15,10 @@ export default async function CheckoutPage() {
   const shop = await getShopState().catch(() => ({ isOpen: false }));
 
   return (
-    <PageWidth className="py-12 md:py-16">
-      <BackLink href={ROUTES.order} label={CHECKOUT_COPY.backToOrder} />
-      <p className="text-xs font-semibold uppercase tracking-eyebrow text-lime">{CHECKOUT_COPY.checkoutEyebrow}</p>
-      <DisplayTitle as="h1" lines={[{ text: CHECKOUT_COPY.checkoutTitle1, accent: false }, { text: CHECKOUT_COPY.checkoutTitle2, accent: true }]} />
+    <PageWidth className="py-6 md:py-16">
+      <BackLink href={ROUTES.menu} label={CHECKOUT_COPY.backToOrder} />
+      <p className="text-[0.625rem] font-semibold uppercase tracking-eyebrow text-lime md:text-xs">{CHECKOUT_COPY.checkoutEyebrow}</p>
+      <DisplayTitle as="h1" className="text-3xl md:text-6xl" lines={[{ text: CHECKOUT_COPY.checkoutTitle1, accent: false }, { text: CHECKOUT_COPY.checkoutTitle2, accent: true }]} />
       <CheckoutView initialShop={shop} />
     </PageWidth>
   );

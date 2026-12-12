@@ -112,9 +112,26 @@ async function listByStatus(statuses: OrderStatus[], orderColumn: keyof OrderRow
   return (data as OrderWithItemsRow[]).map(toOrderView);
 }
 
-/** FIFO kitchen queue: paid and preparing, oldest payment first. */
-export function listLiveOrders(): Promise<OrderView[]> {
-  return listByStatus([ORDER_STATUS.paid, ORDER_STATUS.preparing], 'paid_at', true);
+/** Today's (IST) ready orders, newest first. The list empties itself at midnight; revenue keeps history. */
+async function listReadyToday(): Promise<OrderView[]> {
+  const { data, error } = await supabaseAdmin()
+    .from('orders')
+    .select(ORDER_SELECT)
+    .eq('status', ORDER_STATUS.ready)
+    .eq('token_date', istDate())
+    .order('ready_at', { ascending: false })
+    .limit(500);
+  if (error) throw error;
+  return (data as OrderWithItemsRow[]).map(toOrderView);
+}
+
+/** Kitchen screen: FIFO queue (paid + preparing, oldest payment first) plus today's ready orders. */
+export async function listLiveOrders(): Promise<OrderView[]> {
+  const [queue, ready] = await Promise.all([
+    listByStatus([ORDER_STATUS.paid, ORDER_STATUS.preparing], 'paid_at', true),
+    listReadyToday(),
+  ]);
+  return [...queue, ...ready];
 }
 
 export function listPaymentIssues(): Promise<OrderView[]> {
@@ -135,14 +152,17 @@ export async function listRevenue(from: string, to: string): Promise<OrderView[]
   return (data as OrderWithItemsRow[]).map(toOrderView);
 }
 
-/** Today's tokens for the public board. Ready tokens drop off after READY_DISPLAY_MINUTES. */
+/**
+ * Today's tokens for the public board. Preparing lists only orders the kitchen has started
+ * (paid-but-not-started orders are not shown). Ready tokens drop off after READY_DISPLAY_MINUTES.
+ */
 export async function getDisplayBoard(): Promise<DisplayBoard> {
   const readySince = new Date(Date.now() - READY_DISPLAY_MINUTES * 60_000).toISOString();
   const { data, error } = await supabaseAdmin()
     .from('orders')
     .select('token_number, status, ready_at')
     .eq('token_date', istDate())
-    .in('status', [ORDER_STATUS.paid, ORDER_STATUS.preparing, ORDER_STATUS.ready])
+    .in('status', [ORDER_STATUS.preparing, ORDER_STATUS.ready])
     .order('token_number', { ascending: true });
   if (error) throw error;
 
@@ -151,7 +171,7 @@ export async function getDisplayBoard(): Promise<DisplayBoard> {
     rows.filter(match).flatMap((row) => (row.token_number === null ? [] : [row.token_number]));
 
   return {
-    preparing: tokens((row) => row.status !== ORDER_STATUS.ready),
+    preparing: tokens((row) => row.status === ORDER_STATUS.preparing),
     ready: tokens((row) => row.status === ORDER_STATUS.ready && (row.ready_at ?? '') >= readySince),
   };
 }

@@ -1,51 +1,104 @@
 import type { ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { ADMIN_COPY } from '@/constants/admin';
 import { ORDER_STATUS_LABEL } from '@/constants/orders';
 import { formatPrice } from '@/lib/menu/format-price';
-import { formatIstDateTime } from '@/lib/time/ist';
+import { formatIstDateTime, formatIstTime } from '@/lib/time/ist';
 import { cn } from '@/lib/utils/cn';
 import type { OrderView } from '@/types/checkout';
 
 type OrderCardProps = {
   order: OrderView;
+  /** row = wide, one per line (kitchen queue); tile = square grid card (ready, payments). */
+  layout?: 'row' | 'tile';
   highlight?: boolean;
   timeLabel?: string;
   time?: string | null;
+  /** Live screens are always today: show just the time. */
+  timeOnly?: boolean;
   children?: ReactNode;
 };
 
-export function OrderCard({ order, highlight = false, timeLabel = ADMIN_COPY.paidAt, time, children }: OrderCardProps) {
+const tokenLabel = 'text-[0.55rem] font-bold uppercase tracking-eyebrow text-admin-muted';
+const statusText = 'text-[0.55rem] font-bold uppercase tracking-button text-neon-deep lg:text-[0.65rem]';
+
+function Dishes({ order }: { order: OrderView }) {
+  const count = order.items.reduce((sum, item) => sum + item.qty, 0);
   return (
-    <article className={cn('flex flex-col rounded-2xl border bg-admin-bg p-4 shadow-sm', highlight ? 'border-neon-deep ring-2 ring-neon/30' : 'border-admin-line')}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[0.65rem] font-bold uppercase tracking-eyebrow text-admin-muted">{ADMIN_COPY.token}</p>
-          <p className="font-display text-5xl font-black leading-none tabular-nums text-admin-ink">{order.tokenNumber ?? '—'}</p>
-        </div>
-        <div className="text-right">
-          <p className="text-xs font-bold uppercase tracking-button text-neon-deep">{ORDER_STATUS_LABEL[order.status]}</p>
-          <p className="mt-1 text-xs text-admin-muted">
-            {timeLabel} {formatIstDateTime(time ?? order.paidAt ?? order.createdAt)}
-          </p>
-        </div>
-      </div>
-      <p className="mt-3 font-semibold">
-        {order.customerName}
-        {order.customerPhone ? <span className="ml-2 text-sm font-normal text-admin-muted">{order.customerPhone}</span> : null}
-      </p>
-      <ul className="mt-2 space-y-1 border-t border-admin-line pt-2">
+    <details className="group">
+      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-button text-admin-ink lg:text-xs [&::-webkit-details-marker]:hidden">
+        {ADMIN_COPY.dishCount(count)}
+        <ChevronDown className="size-3.5 shrink-0 text-admin-muted transition group-open:rotate-180" aria-hidden />
+      </summary>
+      <ul className="space-y-0.5 pb-1">
         {order.items.map((item) => (
-          <li key={item.id} className="text-sm">
+          <li key={item.id} className="text-[0.7rem] leading-snug lg:text-xs">
             <span className="font-bold">{item.qty}×</span> {item.name}
             <span className="text-admin-muted"> · {item.categoryName}</span>
-            {item.addons.length > 0 ? <span className="block pl-5 text-xs font-semibold text-neon-deep">+ {item.addons.map((addon) => addon.label).join(', ')}</span> : null}
+            {item.addons.length > 0 ? <span className="block pl-4 font-semibold text-neon-deep">+ {item.addons.map((addon) => addon.label).join(', ')}</span> : null}
           </li>
         ))}
       </ul>
-      {order.notes ? <p className="mt-2 rounded-lg bg-admin-soft p-2 text-sm italic">{order.notes}</p> : null}
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="font-display text-xl font-bold">{formatPrice(order.totalInr)}</p>
-        {children}
+    </details>
+  );
+}
+
+function Notes({ notes }: { notes: string | null }) {
+  return notes ? <p className="mt-1 rounded-md bg-admin-soft px-1.5 py-0.5 text-[0.65rem] italic lg:text-xs">{notes}</p> : null;
+}
+
+export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel = ADMIN_COPY.paidAt, time, timeOnly = false, children }: OrderCardProps) {
+  const at = time ?? order.paidAt ?? order.createdAt;
+  const when = `${timeLabel} ${timeOnly ? formatIstTime(at) : formatIstDateTime(at)}`.trim();
+  const frame = cn('min-w-0 rounded-xl border bg-admin-bg shadow-sm lg:rounded-2xl', highlight ? 'border-neon-deep ring-2 ring-neon/30' : 'border-admin-line');
+
+  if (layout === 'row') {
+    return (
+      <article className={cn(frame, 'flex items-stretch gap-2.5 p-2.5 lg:gap-4 lg:p-3')}>
+        <div className="flex w-12 shrink-0 flex-col items-center justify-center border-r border-admin-line pr-2.5 lg:w-16 lg:pr-4">
+          <p className={tokenLabel}>{ADMIN_COPY.token}</p>
+          <p className="font-display text-3xl font-black leading-none tabular-nums lg:text-4xl">{order.tokenNumber ?? '—'}</p>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-semibold lg:text-sm">
+            {order.customerName}
+            {order.customerPhone ? <span className="ml-1.5 font-normal text-admin-muted">{order.customerPhone}</span> : null}
+          </p>
+          <p className="truncate text-[0.6rem] text-admin-muted lg:text-xs">
+            <span className={statusText}>{ORDER_STATUS_LABEL[order.status]}</span> · {when}
+          </p>
+          <Dishes order={order} />
+          <Notes notes={order.notes} />
+        </div>
+        <div className="flex w-28 shrink-0 flex-col items-end justify-between gap-1.5 lg:w-40">
+          <p className="font-display text-base font-bold lg:text-xl">{formatPrice(order.totalInr)}</p>
+          {children ? <div className="w-full [&>*]:w-full">{children}</div> : null}
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className={cn(frame, 'flex h-full flex-col p-2 md:p-2.5 lg:p-3')}>
+      <div className="flex items-start justify-between gap-1.5">
+        <div>
+          <p className={tokenLabel}>{ADMIN_COPY.token}</p>
+          <p className="font-display text-3xl font-black leading-none tabular-nums lg:text-4xl">{order.tokenNumber ?? '—'}</p>
+        </div>
+        <div className="min-w-0 text-right">
+          <p className={statusText}>{ORDER_STATUS_LABEL[order.status]}</p>
+          <p className="mt-0.5 whitespace-nowrap text-[0.55rem] text-admin-muted lg:text-[0.65rem]">{when}</p>
+        </div>
+      </div>
+      <p className="mt-1.5 truncate text-xs font-semibold lg:text-sm">{order.customerName}</p>
+      {order.customerPhone ? <p className="truncate text-[0.65rem] text-admin-muted lg:text-xs">{order.customerPhone}</p> : null}
+      <div className="mt-1.5 border-t border-admin-line pt-1">
+        <Dishes order={order} />
+      </div>
+      <Notes notes={order.notes} />
+      <div className="mt-auto pt-1.5">
+        <p className="font-display text-base font-bold lg:text-lg">{formatPrice(order.totalInr)}</p>
+        {children ? <div className="mt-1 [&>*]:w-full">{children}</div> : null}
       </div>
     </article>
   );

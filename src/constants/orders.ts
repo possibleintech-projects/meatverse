@@ -22,7 +22,7 @@ export const NEXT_KITCHEN_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   pending_payment: 'Awaiting payment',
-  paid: 'Order received',
+  paid: 'In queue',
   preparing: 'Preparing',
   ready: 'Ready to collect',
   failed: 'Payment failed',
@@ -33,12 +33,14 @@ export const POLL_MS = {
   display: 2000,
   adminLive: 3000,
   adminLists: 15000,
-  shop: 30000,
+  /** Public menu and shop state, so admin edits appear without a refresh. Paused in hidden tabs. */
+  menu: 5000,
+  shop: 5000,
 } as const;
 
 export const STALE_MS = {
-  menu: 5 * 60 * 1000,
-  shop: 15 * 1000,
+  menu: 0,
+  shop: 0,
 } as const;
 
 /** Ready tokens leave the public display board after this many minutes. */

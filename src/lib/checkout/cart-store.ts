@@ -1,5 +1,6 @@
 import { CART_STORAGE_KEY, CHECKOUT_LIMITS } from '@/constants/orders';
 import type { CartLine } from '@/types/checkout';
+import type { PublicMenu } from '@/types/menu';
 
 const EMPTY: CartLine[] = [];
 const listeners = new Set<() => void>();
@@ -60,6 +61,29 @@ export const cartStore = {
   },
   clear(): void {
     write([]);
+  },
+  /** Drops dishes and options no longer on the live menu and refreshes prices. Writes only on change. */
+  reconcile(menu: PublicMenu): void {
+    const current = read();
+    if (current.length === 0) return;
+    const items = new Map(menu.categories.flatMap((category) => category.items.map((item) => [item.id, item.priceInr] as const)));
+    const options = new Map(
+      [...menu.modifiers, ...menu.categories.flatMap((category) => category.addons ?? [])].map((option) => [option.id, option.priceInr] as const),
+    );
+    const merged = new Map<string, CartLine>();
+    for (const line of current) {
+      const price = items.get(line.itemId);
+      if (price === undefined) continue;
+      const addons = line.addons.flatMap((addon) => {
+        const addonPrice = options.get(addon.id);
+        return addonPrice === undefined ? [] : [{ ...addon, priceInr: addonPrice }];
+      });
+      const key = lineKey(line.itemId, addons.map((addon) => addon.id));
+      const existing = merged.get(key);
+      merged.set(key, existing ? { ...existing, qty: Math.min(existing.qty + line.qty, CHECKOUT_LIMITS.maxQty) } : { ...line, key, addons, unitPriceInr: price });
+    }
+    const next = [...merged.values()];
+    if (JSON.stringify(next) !== JSON.stringify(current)) write(next);
   },
 };
 

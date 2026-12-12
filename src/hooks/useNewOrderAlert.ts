@@ -5,7 +5,7 @@ import { NEW_ORDER_ALERT } from '@/constants/admin';
 
 /**
  * Beeps and vibrates when an order id appears that was not in the previous list.
- * Browsers block audio until a tap, so sound is armed by `enable()` from a button.
+ * Browsers block audio until a tap, so sound is armed by `toggle()` from a button, which also mutes it again.
  */
 export function useNewOrderAlert(orderIds: string[] | undefined) {
   const seen = useRef<Set<string> | null>(null);
@@ -29,12 +29,18 @@ export function useNewOrderAlert(orderIds: string[] | undefined) {
     }
   }, []);
 
-  const enable = useCallback(() => {
+  /** On: arms audio (needs this tap) and plays a test beep. Off: mutes and suspends audio. */
+  const toggle = useCallback(() => {
+    if (soundOn) {
+      setSoundOn(false);
+      void audio.current?.suspend();
+      return;
+    }
     audio.current ??= new AudioContext();
     void audio.current.resume();
     setSoundOn(true);
     beep();
-  }, [beep]);
+  }, [beep, soundOn]);
 
   useEffect(() => {
     if (!orderIds) return;
@@ -47,5 +53,5 @@ export function useNewOrderAlert(orderIds: string[] | undefined) {
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate([...NEW_ORDER_ALERT.vibratePattern]);
   }, [orderIds, soundOn, beep]);
 
-  return { soundOn, enable };
+  return { soundOn, toggle };
 }

@@ -30,7 +30,3 @@ export function categoryPath(slug: string): string {
 export function orderStatusPath(orderId: string): string {
   return `${ROUTES.order}/${orderId}/status`;
 }
-
-export function orderSectionPath(categorySlug: string): string {
-  return `${ROUTES.order}#${categorySlug}`;
-}

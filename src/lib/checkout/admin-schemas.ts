@@ -4,22 +4,27 @@ import { MENU_FILTERS, BADGE_LABEL } from '@/constants/copy';
 const filterIds = MENU_FILTERS.map((filter) => filter.id).filter((id) => id !== 'all') as [string, ...string[]];
 const badgeIds = Object.keys(BADGE_LABEL) as [string, ...string[]];
 const slug = z.string().trim().min(1).max(80).regex(/^[a-z0-9-]+$/, 'Use lowercase letters, numbers and dashes');
+/** Uploaded ImageKit URL, an existing /path, or empty. */
+const imageUrl = z.string().trim().max(500).refine((v) => v === '' || v.startsWith('/') || /^https:\/\//.test(v), 'Invalid image URL').default('');
 const price = z.number().int().min(0).max(100000);
 
 export const categoryCreateSchema = z.object({
   slug,
   name: z.string().trim().min(1).max(80),
   hook: z.string().trim().max(200).default(''),
-  filter: z.enum(filterIds),
-  photo: z.string().trim().max(500).default(''),
-  menu_image: z.string().trim().max(500).default(''),
-  dish_image: z.string().trim().max(500).default(''),
+  /** Not asked in the admin form; new categories default to their slug and show under "All". */
+  filter: z.union([z.enum(filterIds), slug]).optional(),
+  photo: imageUrl,
+  menu_image: imageUrl,
+  dish_image: imageUrl,
   is_active: z.boolean().default(true),
 });
 
-export const categoryUpdateSchema = categoryCreateSchema.partial().extend({
-  sort_order: z.number().int().optional(),
-});
+/** Renaming a category also resets its page title so the hero heading matches. */
+export const categoryUpdateSchema = categoryCreateSchema
+  .partial()
+  .extend({ sort_order: z.number().int().optional() })
+  .transform((values) => (values.name ? { ...values, title_lines: [{ text: values.name, accent: true }] } : values));
 
 export const itemCreateSchema = z.object({
   category_id: z.uuid(),
@@ -47,6 +52,11 @@ export const addonCreateSchema = z.object({
 export const addonUpdateSchema = addonCreateSchema.omit({ category_id: true }).partial();
 
 export const kitchenStatusSchema = z.object({ status: z.enum(['preparing', 'ready']) });
+export const reorderSchema = z.object({
+  resource: z.enum(['categories', 'items', 'addons']),
+  ids: z.array(z.uuid()).min(1).max(200),
+});
+
 export const shopSchema = z.object({ isOpen: z.boolean() });
 
 /** URL-safe slug with a short random suffix so admins never have to type one. */

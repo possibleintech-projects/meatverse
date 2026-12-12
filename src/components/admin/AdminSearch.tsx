@@ -18,7 +18,7 @@ export function AdminSearch({ value, onChange, placeholder }: AdminSearchProps) 
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="min-h-12 w-full rounded-full border border-admin-line bg-admin-soft pl-11 pr-4 text-sm text-admin-ink outline-none transition focus:border-neon"
+        className="min-h-10 w-full rounded-full md:min-h-12 border border-admin-line bg-admin-soft pl-11 pr-4 text-sm text-admin-ink outline-none transition focus:border-neon"
       />
     </label>
   );

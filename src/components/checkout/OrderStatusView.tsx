@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { StatusBadge } from '@/components/checkout/StatusBadge';
+import { TokenBoard } from '@/components/display/TokenBoard';
 import { CHECKOUT_COPY } from '@/constants/checkout-copy';
 import { ORDER_STATUS } from '@/constants/orders';
 import { ROUTES } from '@/constants/routes';
+import { useDisplayBoard } from '@/hooks/useDisplayBoard';
 import { useOrderStatus } from '@/hooks/useOrderStatus';
 import { formatPrice } from '@/lib/menu/format-price';
 import { cn } from '@/lib/utils/cn';
@@ -17,52 +19,56 @@ const STATUS_BODY: Partial<Record<OrderStatus, string>> = {
   failed: CHECKOUT_COPY.failedBody,
 };
 
+/** Your token → live Preparing / Ready lists (yours ringed) → order details. */
 export function OrderStatusView({ orderId }: { orderId: string }) {
   const { data: order, isPending, isError } = useOrderStatus(orderId);
+  const { data: board } = useDisplayBoard();
 
-  if (isPending) return <p className="mt-10 text-muted" aria-live="polite">{CHECKOUT_COPY.statusLoading}</p>;
-  if (isError || !order) return <p className="mt-10 text-neon">{CHECKOUT_COPY.statusNotFound}</p>;
+  if (isPending) return <p className="text-sm text-muted" aria-live="polite">{CHECKOUT_COPY.statusLoading}</p>;
+  if (isError || !order) return <p className="text-sm text-neon">{CHECKOUT_COPY.statusNotFound}</p>;
 
   const isReady = order.status === ORDER_STATUS.ready;
   const hasToken = order.tokenNumber !== null;
 
   return (
-    <div className="mt-8 grid gap-8 md:grid-cols-2">
-      <section aria-live="polite" className={cn('flex flex-col items-center justify-center rounded-3xl border p-8 text-center', isReady ? 'border-lime glow-neon' : 'border-neon/40')}>
-        <p className="text-xs font-semibold uppercase tracking-eyebrow text-lime">{CHECKOUT_COPY.statusEyebrow}</p>
-        <p className={cn('font-display font-black italic leading-none tabular-nums', hasToken ? 'text-[clamp(7rem,30vw,14rem)]' : 'mt-4 text-2xl', isReady ? 'text-lime' : 'text-foreground')}>
+    <div className="mx-auto max-w-2xl space-y-4 md:space-y-6">
+      <section aria-live="polite" className={cn('flex flex-col items-center rounded-2xl border px-4 py-5 text-center md:rounded-3xl md:py-8', isReady ? 'border-lime glow-neon' : 'border-neon/40')}>
+        <p className="text-[0.625rem] font-semibold uppercase tracking-eyebrow text-lime md:text-xs">{CHECKOUT_COPY.statusEyebrow}</p>
+        <p className={cn('font-display font-black italic leading-none tabular-nums', hasToken ? 'text-7xl md:text-9xl' : 'mt-2 text-xl md:text-2xl', isReady ? 'text-lime' : 'text-foreground')}>
           {hasToken ? order.tokenNumber : order.status === ORDER_STATUS.failed ? CHECKOUT_COPY.displayEmpty : CHECKOUT_COPY.tokenPending}
         </p>
-        <StatusBadge status={order.status} className="mt-4" />
-        {STATUS_BODY[order.status] ? <p className="mt-3 max-w-xs text-sm text-muted">{STATUS_BODY[order.status]}</p> : null}
+        <StatusBadge status={order.status} className="mt-3" />
+        {STATUS_BODY[order.status] ? <p className="mt-2 max-w-xs text-xs text-muted md:text-sm">{STATUS_BODY[order.status]}</p> : null}
         {order.status === ORDER_STATUS.failed ? (
-          <Link href={ROUTES.checkout} className="mt-5 inline-flex min-h-11 items-center rounded-full bg-neon-deep px-5 text-sm font-bold uppercase tracking-button">
+          <Link href={ROUTES.checkout} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-neon-deep px-5 text-sm font-bold uppercase tracking-button">
             {CHECKOUT_COPY.tryAgain}
           </Link>
         ) : null}
       </section>
-      <section>
-        <p className="font-display text-2xl font-black uppercase italic">{order.customerName}</p>
-        {order.customerPhone ? <p className="text-sm text-muted">{order.customerPhone}</p> : null}
-        <ul className="mt-4 divide-y divide-line border-y border-line">
+
+      {hasToken ? <TokenBoard board={board} variant="compact" highlight={order.tokenNumber} /> : null}
+
+      <section className="rounded-2xl border border-line bg-surface/60 p-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="truncate font-display text-xl font-black uppercase italic md:text-2xl">{order.customerName}</p>
+          {order.customerPhone ? <p className="shrink-0 text-xs text-muted md:text-sm">{order.customerPhone}</p> : null}
+        </div>
+        <ul className="mt-3 divide-y divide-line border-y border-line">
           {order.items.map((item) => (
-            <li key={item.id} className="flex justify-between gap-3 py-3">
-              <div>
-                <p className="font-semibold">{item.qty} × {item.name}</p>
-                {item.addons.length > 0 ? <p className="text-sm text-muted">{item.addons.map((addon) => addon.label).join(' · ')}</p> : null}
+            <li key={item.id} className="flex justify-between gap-3 py-2">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{item.qty} × {item.name}</p>
+                {item.addons.length > 0 ? <p className="text-xs text-muted">{item.addons.map((addon) => addon.label).join(' · ')}</p> : null}
               </div>
-              <p className="font-display text-lg font-bold text-lime">{formatPrice(item.lineTotalInr)}</p>
+              <p className="shrink-0 font-display text-base font-bold text-lime">{formatPrice(item.lineTotalInr)}</p>
             </li>
           ))}
         </ul>
-        {order.notes ? <p className="mt-3 text-sm text-muted">{order.notes}</p> : null}
-        <div className="mt-4 flex items-baseline justify-between">
-          <span className="text-sm font-semibold uppercase tracking-eyebrow text-muted">{CHECKOUT_COPY.total}</span>
-          <span className="font-display text-3xl font-black">{formatPrice(order.totalInr)}</span>
+        {order.notes ? <p className="mt-2 text-xs text-muted">{order.notes}</p> : null}
+        <div className="mt-3 flex items-baseline justify-between">
+          <span className="text-xs font-semibold uppercase tracking-eyebrow text-muted">{CHECKOUT_COPY.total}</span>
+          <span className="font-display text-2xl font-black md:text-3xl">{formatPrice(order.totalInr)}</span>
         </div>
-        <Link href={ROUTES.display} className="mt-6 inline-flex min-h-11 items-center text-sm font-semibold uppercase tracking-button text-neon">
-          {CHECKOUT_COPY.liveBoard}
-        </Link>
       </section>
     </div>
   );

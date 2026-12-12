@@ -8,8 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "tsx --env-file=.env.local scripts/seed-db.ts",
-    "admin:hash": "tsx scripts/hash-password.ts",
-    "typecheck": "tsc --noEmit"
+    "db:dummy-orders": "tsx --env-file=.env.local scripts/seed-orders.ts",
+    "typecheck": "tsc --noEmit",
+    "db:login": "supabase login",
+    "db:link": "supabase link",
+    "db:push": "supabase db push",
+    "db:status": "supabase migration list"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -24,6 +28,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "server-only": "^0.0.1",
+    "sweetalert2": "^11.26.26",
     "tailwind-merge": "^3.4.0",
     "zod": "^4.6.7"
   },

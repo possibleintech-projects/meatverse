@@ -18,5 +18,7 @@ export const API = {
     item: (id: string) => `/api/admin/menu/items/${id}`,
     addons: '/api/admin/menu/addons',
     addon: (id: string) => `/api/admin/menu/addons/${id}`,
+    reorder: '/api/admin/menu/reorder',
+    upload: '/api/admin/upload',
   },
 } as const;

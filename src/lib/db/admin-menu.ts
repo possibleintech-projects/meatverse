@@ -67,3 +67,12 @@ export async function deleteMenuRow(table: MenuTable, id: string): Promise<void>
   const { error } = await supabaseAdmin().from(table).delete().eq('id', id);
   if (error) throw error;
 }
+
+/** Saves a new display order: each id gets its position as sort_order. */
+export async function reorderMenuRows(table: MenuTable, ids: string[]): Promise<void> {
+  const db = supabaseAdmin();
+  const now = new Date().toISOString();
+  const results = await Promise.all(ids.map((id, index) => db.from(table).update({ sort_order: index, updated_at: now }).eq('id', id)));
+  const failed = results.find((result) => result.error);
+  if (failed?.error) throw failed.error;
+}

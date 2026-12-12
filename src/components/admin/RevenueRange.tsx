@@ -1,5 +1,6 @@
 'use client';
 
+import { adminPill } from '@/components/admin/menu/fields';
 import { useState } from 'react';
 import { ADMIN_COPY, REVENUE_PRESETS } from '@/constants/admin';
 import { presetRange } from '@/lib/time/ist';
@@ -8,7 +9,7 @@ import type { RevenuePreset } from '@/types/admin';
 
 type Range = { from: string; to: string };
 
-const inputClass = 'mt-1 min-h-11 w-full rounded-xl border border-admin-line bg-admin-bg px-3 text-sm';
+const inputClass = 'mt-1 min-h-10 w-full rounded-xl border border-admin-line bg-admin-bg px-3 text-sm md:min-h-11';
 
 /** Today / week / month / year presets plus a custom IST date range. */
 export function RevenueRange({ value, onChange }: { value: Range; onChange: (range: Range) => void }) {
@@ -23,7 +24,7 @@ export function RevenueRange({ value, onChange }: { value: Range; onChange: (ran
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         {REVENUE_PRESETS.map((item) => (
-          <button key={item.id} type="button" aria-pressed={preset === item.id} onClick={() => pick(item.id)} className={cn('min-h-11 rounded-full border px-4 text-sm font-bold uppercase tracking-button transition', preset === item.id ? 'border-neon-deep bg-neon-deep text-admin-bg' : 'border-admin-line text-admin-muted hover:text-admin-ink')}>
+          <button key={item.id} type="button" aria-pressed={preset === item.id} onClick={() => pick(item.id)} className={cn(adminPill, 'border', preset === item.id ? 'border-neon-deep bg-neon-deep text-admin-bg' : 'border-admin-line text-admin-muted hover:text-admin-ink')}>
             {item.label}
           </button>
         ))}

@@ -13,15 +13,15 @@ import { getPublicMenu } from '@/lib/db/menu';
 export const metadata = pageMetadata(PAGE_SEO.menu);
 
 export default async function MenuPage() {
-  const { categories } = await getPublicMenu();
+  const menu = await getPublicMenu();
   return (
     <PageWidth className="py-12 md:py-16 lg:py-16">
-      <JsonLd data={menuJsonLd(categories)} />
+      <JsonLd data={menuJsonLd(menu.categories)} />
       <BackLink href={ROUTES.home} label={COPY.backHome} />
       <p className="text-xs font-semibold uppercase tracking-eyebrow text-lime">{COPY.menuEyebrow}</p>
       <DisplayTitle as="h1" lines={[{ text: COPY.menuTitle1, accent: false }, { text: COPY.menuTitle2, accent: true }]} />
       <div className="mt-8">
-        <MenuExplorer menu={categories} />
+        <MenuExplorer initialMenu={menu} />
       </div>
     </PageWidth>
   );
