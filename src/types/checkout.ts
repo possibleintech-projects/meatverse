@@ -1,6 +1,6 @@
 import type { SelectedAddon } from '@/types/db';
 
-export type OrderStatus = 'pending_payment' | 'paid' | 'preparing' | 'ready' | 'failed';
+export type OrderStatus = 'pending_payment' | 'paid' | 'preparing' | 'ready' | 'delivered' | 'failed';
 export type PaymentStatus = 'pending' | 'paid' | 'failed';
 
 export type CartLine = {

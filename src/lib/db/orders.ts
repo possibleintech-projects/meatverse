@@ -87,17 +87,22 @@ export async function markOrderFailed(orderId: string): Promise<void> {
 export async function advanceKitchenStatus(orderId: string, target: OrderStatus): Promise<OrderView> {
   const current = await getOrderRow(orderId);
   if (!current) throw new Error('Order not found');
-  if (NEXT_KITCHEN_STATUS[current.status] !== target) {
+  const allowedTarget = target === ORDER_STATUS.delivered
+    ? current.status === ORDER_STATUS.ready
+    : NEXT_KITCHEN_STATUS[current.status] === target;
+  if (!allowedTarget) {
     throw new Error(`Cannot move an order from ${current.status} to ${target}`);
   }
   const now = new Date().toISOString();
-  const stamp = target === ORDER_STATUS.preparing ? { preparing_at: now } : { ready_at: now };
-  const { error } = await supabaseAdmin()
+  const stamp = target === ORDER_STATUS.preparing ? { preparing_at: now } : target === ORDER_STATUS.ready ? { ready_at: now } : {};
+  const { data, error } = await supabaseAdmin()
     .from('orders')
     .update({ status: target, updated_at: now, ...stamp })
     .eq('id', orderId)
-    .eq('status', current.status);
+    .eq('status', current.status)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error('Order status changed. Refresh and try again.');
   return getOrder(orderId) as Promise<OrderView>;
 }
 

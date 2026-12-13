@@ -35,6 +35,7 @@ export const CHECKOUT_COPY = {
   failedBody: 'The payment did not go through. No token was issued.',
   tryAgain: 'Try again',
   readyBody: 'Your order is ready. Collect it at the counter.',
+  deliveredBody: 'Your order has been delivered. Thank you!',
   preparingBody: 'The kitchen is on it.',
   paidBody: 'Payment received. The kitchen will start your order shortly.',
   displayPreparing: 'Preparing',

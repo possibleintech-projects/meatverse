@@ -16,6 +16,7 @@ const STATUS_BODY: Partial<Record<OrderStatus, string>> = {
   paid: CHECKOUT_COPY.paidBody,
   preparing: CHECKOUT_COPY.preparingBody,
   ready: CHECKOUT_COPY.readyBody,
+  delivered: CHECKOUT_COPY.deliveredBody,
   failed: CHECKOUT_COPY.failedBody,
 };
 
@@ -28,14 +29,14 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
   if (isError || !order) return <p className="text-sm text-neon">{CHECKOUT_COPY.statusNotFound}</p>;
 
   const isReady = order.status === ORDER_STATUS.ready;
-  const hasToken = order.tokenNumber !== null;
+  const hasToken = order.tokenNumber !== null && order.status !== ORDER_STATUS.delivered;
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 md:space-y-6">
       <section aria-live="polite" className={cn('flex flex-col items-center rounded-2xl border px-4 py-5 text-center md:rounded-3xl md:py-8', isReady ? 'border-lime glow-neon' : 'border-neon/40')}>
         <p className="text-[0.625rem] font-semibold uppercase tracking-eyebrow text-lime md:text-xs">{CHECKOUT_COPY.statusEyebrow}</p>
         <p className={cn('font-display font-black italic leading-none tabular-nums', hasToken ? 'text-7xl md:text-9xl' : 'mt-2 text-xl md:text-2xl', isReady ? 'text-lime' : 'text-foreground')}>
-          {hasToken ? order.tokenNumber : order.status === ORDER_STATUS.failed ? CHECKOUT_COPY.displayEmpty : CHECKOUT_COPY.tokenPending}
+          {hasToken ? order.tokenNumber : order.status === ORDER_STATUS.failed || order.status === ORDER_STATUS.delivered ? CHECKOUT_COPY.displayEmpty : CHECKOUT_COPY.tokenPending}
         </p>
         <StatusBadge status={order.status} className="mt-3" />
         {STATUS_BODY[order.status] ? <p className="mt-2 max-w-xs text-xs text-muted md:text-sm">{STATUS_BODY[order.status]}</p> : null}

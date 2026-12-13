@@ -80,9 +80,16 @@ export function LiveOrders() {
       </div>
       <KitchenSection title={ADMIN_COPY.readyToday} count={ready.length} empty={ADMIN_COPY.noReady} tone="text-admin-green-ink">
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4 md:gap-2 lg:gap-3 xl:grid-cols-5">
-          {ready.map((order) => (
-            <OrderCard key={order.id} order={order} timeLabel={ADMIN_COPY.readyAt} time={order.readyAt} timeOnly />
-          ))}
+          {ready.map((order) => {
+            const busy = advance.isPending && advance.variables?.id === order.id;
+            return (
+              <OrderCard key={order.id} order={order} timeLabel={ADMIN_COPY.readyAt} time={order.readyAt} timeOnly>
+                <button type="button" disabled={busy} onClick={() => advance.mutate({ id: order.id, status: ORDER_STATUS.delivered })} className={cn(adminButton, 'bg-admin-green-ink px-2 text-center text-admin-bg hover:opacity-90')}>
+                  {ADMIN_COPY.markDelivered}
+                </button>
+              </OrderCard>
+            );
+          })}
         </div>
       </KitchenSection>
     </div>

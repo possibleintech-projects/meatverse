@@ -48,6 +48,7 @@ export const ADMIN_COPY = {
   noReady: 'No orders ready yet today.',
   markPreparing: 'Start preparing',
   markReady: 'Mark ready',
+  markDelivered: 'Delivered',
   soundOn: 'Sound on',
   soundOff: 'Enable sound',
   soundMute: 'Tap to mute',

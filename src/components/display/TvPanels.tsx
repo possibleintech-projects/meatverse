@@ -9,9 +9,8 @@ const count = 'ml-auto rounded-full px-2.5 py-0.5 font-sans text-xs font-bold no
 /** Fixed-size tiles so a few tokens never stretch to fill a TV-sized panel. */
 const tile = 'flex size-16 items-center justify-center rounded-xl font-display font-black tabular-nums md:size-24 md:rounded-2xl xl:size-28';
 
-/** Hero panel: the latest ready token called out huge, every other ready token as a green tile. */
+/** Ready tokens appear as uniform green tiles. */
 export function ReadyPanel({ board }: { board: DisplayBoard }) {
-  const [calling, ...rest] = board.ready;
   const recent = new Set(board.recent);
 
   return (
@@ -22,27 +21,19 @@ export function ReadyPanel({ board }: { board: DisplayBoard }) {
         <span className={cn(count, 'bg-admin-green-ink')}>{board.ready.length}</span>
       </h2>
 
-      {calling === undefined ? (
+      {board.ready.length === 0 ? (
         <p className="m-auto py-10 text-center text-sm text-admin-muted md:text-2xl">{CHECKOUT_COPY.displayReadyEmpty}</p>
       ) : (
-        <>
-          <div className="mt-3 flex items-center justify-center gap-4 rounded-2xl bg-admin-green-ink px-4 py-3 text-white md:mt-6 md:gap-8 md:rounded-3xl md:py-6" aria-live="polite">
-            <span className="text-xs font-bold uppercase tracking-eyebrow md:text-2xl">{CHECKOUT_COPY.displayNowCalling}</span>
-            <span className={cn('font-display text-6xl font-black leading-none tabular-nums md:text-[8rem] xl:text-[10rem]', recent.has(calling) && 'animate-pulse')}>{calling}</span>
-          </div>
-          {rest.length > 0 ? (
-            <ul className="mt-3 flex flex-wrap content-start gap-2 overflow-hidden md:mt-6 md:gap-4">
-              {rest.map((token) => (
-                <li
-                  key={token}
-                  className={cn(tile, 'border-2 border-admin-green bg-admin-green-soft text-2xl text-admin-green-ink md:text-5xl', recent.has(token) && 'animate-pulse')}
-                >
-                  {token}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </>
+        <ul className="mt-3 flex flex-wrap content-start gap-2 overflow-hidden md:mt-6 md:gap-4">
+          {board.ready.map((token) => (
+            <li
+              key={token}
+              className={cn(tile, 'border-2 border-admin-green bg-admin-green-soft text-2xl text-admin-green-ink md:text-5xl', recent.has(token) && 'animate-pulse')}
+            >
+              {token}
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );

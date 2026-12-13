@@ -7,6 +7,7 @@ const TONE: Record<OrderStatus, string> = {
   paid: 'border-teal text-teal',
   preparing: 'border-crumb text-crumb',
   ready: 'border-lime bg-lime text-background',
+  delivered: 'border-teal text-teal',
   failed: 'border-neon text-neon',
 };
 

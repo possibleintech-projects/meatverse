@@ -5,6 +5,7 @@ export const ORDER_STATUS = {
   paid: 'paid',
   preparing: 'preparing',
   ready: 'ready',
+  delivered: 'delivered',
   failed: 'failed',
 } as const satisfies Record<string, OrderStatus>;
 
@@ -25,6 +26,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   paid: 'In queue',
   preparing: 'Preparing',
   ready: 'Ready to collect',
+  delivered: 'Delivered',
   failed: 'Payment failed',
 };
 

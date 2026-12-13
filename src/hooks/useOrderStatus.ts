@@ -27,7 +27,7 @@ export function useOrderStatus(orderId: string) {
     staleTime: 0,
     refetchInterval: (state) => {
       const status = state.state.data?.status;
-      return status === ORDER_STATUS.ready || status === ORDER_STATUS.failed ? false : POLL_MS.orderStatus;
+      return status === ORDER_STATUS.delivered || status === ORDER_STATUS.failed ? false : POLL_MS.orderStatus;
     },
   });
 

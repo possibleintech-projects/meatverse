@@ -34,6 +34,7 @@ export function buildDashboardStats({ live, created, paidOrders, menu, now = Dat
       [ORDER_STATUS.paid, 'amber'],
       [ORDER_STATUS.preparing, 'red'],
       [ORDER_STATUS.ready, 'green'],
+      [ORDER_STATUS.delivered, 'green'],
       [ORDER_STATUS.pendingPayment, 'ink'],
       [ORDER_STATUS.failed, 'red'],
     ] as const
