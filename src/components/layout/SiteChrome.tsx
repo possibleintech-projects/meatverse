@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { CartBar } from '@/components/checkout/CartBar';
+import { RecentOrderButton } from '@/components/checkout/RecentOrderButton';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { LoaderProvider } from '@/components/layout/LoaderProvider';
@@ -28,6 +29,7 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
           <main id="main">{children}</main>
           <Footer categories={navCategories} />
           <CartBar />
+          <RecentOrderButton />
         </LoaderProvider>
       </BulkOrderProvider>
     </>

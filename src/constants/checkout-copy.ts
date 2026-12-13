@@ -6,6 +6,7 @@ export const CHECKOUT_COPY = {
   cartTitle: 'Your order',
   cartEmpty: 'Your order is empty. Open a menu category and tap Add.',
   viewCart: 'View order',
+  trackOrder: 'Track order',
   items: 'items',
   remove: 'Remove',
   total: 'Total',

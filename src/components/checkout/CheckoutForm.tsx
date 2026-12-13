@@ -6,7 +6,7 @@ import posthog from 'posthog-js';
 import { FieldError, RequiredMark, fieldClass } from '@/components/order/FormField';
 import { API } from '@/constants/api';
 import { CHECKOUT_COPY } from '@/constants/checkout-copy';
-import { CHECKOUT_LIMITS } from '@/constants/orders';
+import { CHECKOUT_LIMITS, RECENT_ORDER_STORAGE_KEY } from '@/constants/orders';
 import { useCart } from '@/hooks/useCart';
 import { apiFetch, jsonBody } from '@/lib/api/fetcher';
 import { INDIAN_MOBILE, normalisePhone } from '@/lib/checkout/phone';
@@ -24,7 +24,8 @@ async function placeOrderAndPay(input: { customerName: string; customerPhone: st
       lines: input.lines.map((line) => ({ itemId: line.itemId, qty: line.qty, addonIds: line.addons.map((addon) => addon.id) })),
     }),
   });
-  return apiFetch<{ redirectUrl: string }>(API.phonepePay, { method: 'POST', ...jsonBody({ orderId: order.id }) });
+  const payment = await apiFetch<{ redirectUrl: string }>(API.phonepePay, { method: 'POST', ...jsonBody({ orderId: order.id }) });
+  return { ...payment, orderId: order.id };
 }
 
 export function CheckoutForm({ disabled }: { disabled: boolean }) {
@@ -36,8 +37,13 @@ export function CheckoutForm({ disabled }: { disabled: boolean }) {
 
   const pay = useMutation({
     mutationFn: placeOrderAndPay,
-    onSuccess: ({ redirectUrl }) => {
+    onSuccess: ({ redirectUrl, orderId }) => {
       posthog.capture('payment_redirected', { total_inr: totalInr });
+      try {
+        window.localStorage.setItem(RECENT_ORDER_STORAGE_KEY, orderId);
+      } catch {
+        // Keep checkout working when browser storage is unavailable.
+      }
       window.location.assign(redirectUrl);
     },
   });

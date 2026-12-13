@@ -58,6 +58,7 @@ export const IST = {
 } as const;
 
 export const CART_STORAGE_KEY = 'meatverse-cart-v1';
+export const RECENT_ORDER_STORAGE_KEY = 'meatverse-recent-order-v1';
 
 export const CHECKOUT_LIMITS = {
   nameMax: 60,
