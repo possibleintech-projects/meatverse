@@ -61,7 +61,7 @@ export const ADMIN_COPY = {
   dashboardTitle: 'Dashboard',
   dashboardSubtitle: 'Overview of sales, payments, kitchen and menu',
   pageSubtitles: {
-    live: 'New and preparing orders, oldest first. Ready orders reset every midnight.',
+    live: "Today's new and preparing orders, oldest first. The board resets every midnight.",
     payments: 'Checkouts that never reached the kitchen: still waiting for payment, or failed.',
     revenue: 'Money collected from paid orders, with trends by time, dish and category.',
     menu: 'Categories, dishes and add-ons customers can order. Changes go live instantly.',

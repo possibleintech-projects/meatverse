@@ -130,12 +130,26 @@ async function listReadyToday(): Promise<OrderView[]> {
   return (data as OrderWithItemsRow[]).map(toOrderView);
 }
 
-/** Kitchen screen: FIFO queue (paid + preparing, oldest payment first) plus today's ready orders. */
+/**
+ * Today's (IST) kitchen queue: paid + preparing, oldest payment first. Tokens restart daily, so an
+ * unfinished order from an earlier day would clash with today's numbers; it drops off at midnight like
+ * the ready list. The row is untouched, so revenue and the order history still count it.
+ */
+async function listQueueToday(): Promise<OrderView[]> {
+  const { data, error } = await supabaseAdmin()
+    .from('orders')
+    .select(ORDER_SELECT)
+    .in('status', [ORDER_STATUS.paid, ORDER_STATUS.preparing])
+    .eq('token_date', istDate())
+    .order('paid_at', { ascending: true })
+    .limit(200);
+  if (error) throw error;
+  return (data as OrderWithItemsRow[]).map(toOrderView);
+}
+
+/** Kitchen screen: today's FIFO queue plus today's ready orders. Everything resets at IST midnight. */
 export async function listLiveOrders(): Promise<OrderView[]> {
-  const [queue, ready] = await Promise.all([
-    listByStatus([ORDER_STATUS.paid, ORDER_STATUS.preparing], 'paid_at', true),
-    listReadyToday(),
-  ]);
+  const [queue, ready] = await Promise.all([listQueueToday(), listReadyToday()]);
   return [...queue, ...ready];
 }
 
