@@ -9,7 +9,7 @@ export const createOrderSchema = z.object({
     .trim()
     .optional()
     .transform((value) => (value ? normalisePhone(value) : ''))
-    .refine((value) => value === '' || INDIAN_MOBILE.test(value), 'Invalid phone number'),
+    .refine((value) => value === '' || INDIAN_MOBILE.test(value), 'Enter a 10-digit mobile number'),
   notes: z.string().trim().max(CHECKOUT_LIMITS.notesMax).optional(),
   lines: z
     .array(

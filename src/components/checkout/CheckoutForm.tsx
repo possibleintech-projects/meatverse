@@ -9,18 +9,17 @@ import { CHECKOUT_COPY } from '@/constants/checkout-copy';
 import { CHECKOUT_LIMITS, RECENT_ORDER_STORAGE_KEY } from '@/constants/orders';
 import { useCart } from '@/hooks/useCart';
 import { apiFetch, jsonBody } from '@/lib/api/fetcher';
-import { INDIAN_MOBILE, normalisePhone } from '@/lib/checkout/phone';
+import { digitsOnlyPhone, INDIAN_MOBILE, normalisePhone } from '@/lib/checkout/phone';
 import { cn } from '@/lib/utils/cn';
 
 type Errors = { name?: string; phone?: string };
 
-async function placeOrderAndPay(input: { customerName: string; customerPhone: string; notes: string; lines: ReturnType<typeof useCart>['lines'] }) {
+async function placeOrderAndPay(input: { customerName: string; customerPhone: string; lines: ReturnType<typeof useCart>['lines'] }) {
   const order = await apiFetch<{ id: string }>(API.orders, {
     method: 'POST',
     ...jsonBody({
       customerName: input.customerName,
       customerPhone: input.customerPhone,
-      notes: input.notes,
       lines: input.lines.map((line) => ({ itemId: line.itemId, qty: line.qty, addonIds: line.addons.map((addon) => addon.id) })),
     }),
   });
@@ -32,7 +31,6 @@ export function CheckoutForm({ disabled }: { disabled: boolean }) {
   const { lines, totalInr } = useCart();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<Errors>({});
 
   const pay = useMutation({
@@ -58,7 +56,7 @@ export function CheckoutForm({ disabled }: { disabled: boolean }) {
     setErrors(next);
     if (next.name || next.phone) return;
     posthog.capture('checkout_submitted', { total_inr: totalInr, lines: lines.length });
-    pay.mutate({ customerName: name.trim(), customerPhone: cleanPhone, notes: notes.trim(), lines });
+    pay.mutate({ customerName: name.trim(), customerPhone: cleanPhone, lines });
   };
 
   const busy = pay.isPending || pay.isSuccess;
@@ -73,12 +71,8 @@ export function CheckoutForm({ disabled }: { disabled: boolean }) {
       </label>
       <label className="block text-xs font-semibold md:text-sm">
         {CHECKOUT_COPY.phone}
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder={CHECKOUT_COPY.phonePlaceholder} aria-invalid={Boolean(errors.phone)} aria-describedby="checkout-phone-error" className={cn(fieldClass, errors.phone ? 'border-neon' : 'border-line')} />
+        <input value={phone} onChange={(e) => setPhone(digitsOnlyPhone(e.target.value))} inputMode="numeric" autoComplete="tel" maxLength={CHECKOUT_LIMITS.phoneDigits} placeholder={CHECKOUT_COPY.phonePlaceholder} aria-invalid={Boolean(errors.phone)} aria-describedby="checkout-phone-error" className={cn(fieldClass, errors.phone ? 'border-neon' : 'border-line')} />
         <FieldError id="checkout-phone-error" message={errors.phone} />
-      </label>
-      <label className="block text-xs font-semibold md:text-sm">
-        {CHECKOUT_COPY.notes}
-        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={CHECKOUT_LIMITS.notesMax} rows={2} placeholder={CHECKOUT_COPY.notesPlaceholder} className={cn(fieldClass, 'border-line py-3')} />
       </label>
       <p className="text-xs leading-relaxed text-muted md:text-sm">{CHECKOUT_COPY.pickup}</p>
       {pay.isError ? (

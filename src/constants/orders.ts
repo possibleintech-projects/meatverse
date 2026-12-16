@@ -63,6 +63,7 @@ export const RECENT_ORDER_STORAGE_KEY = 'meatverse-recent-order-v1';
 export const CHECKOUT_LIMITS = {
   nameMax: 60,
   notesMax: 200,
+  phoneDigits: 10,
   maxLines: 30,
   maxQty: 99,
 } as const;
