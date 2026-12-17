@@ -1,5 +1,5 @@
 import 'server-only';
-import { ORDER_STATUS, PAYMENT_STATUS } from '@/constants/orders';
+import { ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from '@/constants/orders';
 import { PHONEPE_STATES } from '@/constants/payment';
 import { markOrderFailed, markOrderPaid } from '@/lib/db/orders';
 import { getPhonePeStatus } from '@/lib/payment/phonepe';
@@ -18,6 +18,7 @@ const RECHECK_BATCH = 25;
  * (never trusts a webhook body or redirect), and only issues a token when the paid amount equals the order total.
  */
 export async function syncOrderPayment(order: OrderRow): Promise<RecheckOutcome> {
+  if (order.payment_method === PAYMENT_METHOD.cash) return 'skipped';
   if (order.payment_status !== PAYMENT_STATUS.pending || !order.phonepe_merchant_order_id) return 'skipped';
   const status = await getPhonePeStatus(order.phonepe_merchant_order_id);
 

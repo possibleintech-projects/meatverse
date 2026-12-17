@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { PaymentBadge } from '@/components/admin/PaymentBadge';
 import { ADMIN_COPY } from '@/constants/admin';
-import { ORDER_STATUS_LABEL } from '@/constants/orders';
+import { ORDER_STATUS, ORDER_STATUS_LABEL } from '@/constants/orders';
+import { needsCashCollection } from '@/lib/admin/cash';
 import { formatPrice } from '@/lib/menu/format-price';
 import { formatIstDateTime, formatIstTime } from '@/lib/time/ist';
 import { cn } from '@/lib/utils/cn';
@@ -55,6 +57,11 @@ function Notes({ notes }: { notes: string | null }) {
   return notes ? <p className="mt-1 rounded-md bg-admin-soft px-1.5 py-0.5 text-[0.65rem] italic lg:text-xs">{notes}</p> : null;
 }
 
+function CollectCash({ order }: { order: OrderView }) {
+  if (order.status !== ORDER_STATUS.ready || !needsCashCollection(order)) return null;
+  return <p className="mt-1 text-[0.65rem] font-semibold text-admin-amber-ink lg:text-xs">{ADMIN_COPY.collectCash}</p>;
+}
+
 export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel = ADMIN_COPY.paidAt, time, timeOnly = false, children }: OrderCardProps) {
   const at = time ?? order.paidAt ?? order.createdAt;
   const when = `${timeLabel} ${timeOnly ? formatIstTime(at) : formatIstDateTime(at)}`.trim();
@@ -68,15 +75,17 @@ export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel
           <p className="font-display text-3xl font-black leading-none tabular-nums lg:text-4xl">{order.tokenNumber ?? '—'}</p>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold lg:text-sm">
-            {order.customerName}
-            {order.customerPhone ? <span className="ml-1.5 font-normal text-admin-muted">{order.customerPhone}</span> : null}
+          <p className="flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold lg:text-sm">
+            <span className="truncate">{order.customerName}</span>
+            <PaymentBadge method={order.paymentMethod} />
+            {order.customerPhone ? <span className="truncate font-normal text-admin-muted">{order.customerPhone}</span> : null}
           </p>
           <p className="truncate text-[0.6rem] text-admin-muted lg:text-xs">
             <span className={statusClass(order.status)}>{ORDER_STATUS_LABEL[order.status]}</span> · {when}
           </p>
           <Dishes order={order} />
           <Notes notes={order.notes} />
+          <CollectCash order={order} />
         </div>
         <div className="flex w-28 shrink-0 flex-col items-end justify-between gap-1.5 lg:w-40">
           <p className="font-display text-base font-bold lg:text-xl">{formatPrice(order.totalInr)}</p>
@@ -98,12 +107,16 @@ export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel
           <p className="mt-0.5 whitespace-nowrap text-[0.55rem] text-admin-muted lg:text-[0.65rem]">{when}</p>
         </div>
       </div>
-      <p className="mt-1.5 truncate text-xs font-semibold lg:text-sm">{order.customerName}</p>
+      <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs font-semibold lg:text-sm">
+        <span className="truncate">{order.customerName}</span>
+        <PaymentBadge method={order.paymentMethod} />
+      </p>
       {order.customerPhone ? <p className="truncate text-[0.65rem] text-admin-muted lg:text-xs">{order.customerPhone}</p> : null}
       <div className="mt-1.5 border-t border-admin-line pt-1">
         <Dishes order={order} />
       </div>
       <Notes notes={order.notes} />
+      <CollectCash order={order} />
       <div className="mt-auto pt-1.5">
         <p className="font-display text-base font-bold lg:text-lg">{formatPrice(order.totalInr)}</p>
         {children ? <div className="mt-1 [&>*]:w-full">{children}</div> : null}

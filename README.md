@@ -10,7 +10,7 @@ The site runs as a Next.js server app with Supabase as the database (no Supabase
 | `/checkout` | Customer | Name (required), phone (optional), pay with PhonePe |
 | `/order/[id]/status` | Customer | Huge token number and live status |
 | `/display` | TV / tablet | Preparing and Ready token board (ready tokens clear after 10 min) |
-| `/admin` | Staff | Live queue, payments, revenue, menu, shop open / closed |
+| `/admin` | Staff | Live queue, cash walk-in orders, payments, revenue, menu, shop open / closed |
 
 ### Setup
 
@@ -29,4 +29,6 @@ Without Supabase env vars the public site still builds from `src/data/menu.ts`, 
 
 ### Flow
 
-`pending_payment` → (PhonePe success) `paid` + daily token → **Start preparing** → `preparing` → **Mark ready** → `ready` (counts in Revenue). Tokens restart at 1 every day at midnight IST. Failed and abandoned payments appear only under Admin → Payments.
+`pending_payment` → (PhonePe success) `paid` + daily token → **Start preparing** → `preparing` → **Mark ready** → `ready` → **Delivered**. Tokens restart at 1 every day at midnight IST. Failed and abandoned payments appear only under Admin → Payments.
+
+Admin → **Cash** creates walk-in orders without PhonePe. Staff pick dishes, enter a name (phone optional), and choose **Cash received** (default: paid now, counts in Revenue) or **Cash not received** (enters the kitchen unpaid; Revenue waits). Cash orders still get a token when the online shop is closed. Every admin order card shows a **Cash** or **Online** badge. If cash is still due, the ready card says **Collect cash**; tapping **Delivered** asks staff to collect the amount, then marks the order paid and moves it to the **Delivered** tab. Online orders and already-paid cash orders deliver with no cash popup. Unpaid cash orders are not treated as PhonePe payment issues.

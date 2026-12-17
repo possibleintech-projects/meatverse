@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AdminSearch } from '@/components/admin/AdminSearch';
+import { PaymentBadge } from '@/components/admin/PaymentBadge';
 import { ChartCard } from '@/components/admin/revenue/ChartCard';
 import { ADMIN_COPY } from '@/constants/admin';
 import { matchesOrder } from '@/lib/admin/filter-orders';
@@ -24,7 +25,10 @@ export function RevenueOrders({ orders }: { orders: OrderView[] }) {
           <li key={order.id} className="flex items-center gap-3 py-2 md:gap-4 md:py-2.5">
             <span className="w-10 shrink-0 font-display text-lg font-black tabular-nums md:w-14 md:text-2xl">#{order.tokenNumber}</span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{order.customerName}</p>
+              <p className="flex min-w-0 items-center gap-1.5 truncate text-sm font-semibold">
+                <span className="truncate">{order.customerName}</span>
+                <PaymentBadge method={order.paymentMethod} />
+              </p>
               <p className="truncate text-[0.7rem] text-admin-muted md:text-xs">{order.items.map((item) => `${item.qty}× ${item.name}`).join(', ')}</p>
             </div>
             <div className="shrink-0 text-right">

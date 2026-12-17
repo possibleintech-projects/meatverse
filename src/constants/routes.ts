@@ -21,6 +21,7 @@ export const ADMIN_ROUTES = {
   orders: '/admin/orders',
   payments: '/admin/payments',
   revenue: '/admin/revenue',
+  cash: '/admin/cash',
   menu: '/admin/menu',
 } as const;
 

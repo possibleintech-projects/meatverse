@@ -30,7 +30,7 @@ export function useOverviewOrders(range: DayRange) {
   });
 }
 
-/** Kitchen queue + today's ready orders. Shared cache with Live orders. */
+/** Kitchen queue + today's ready and delivered orders. Shared cache with Live orders. */
 export function useLiveOrders() {
   return useQuery({
     queryKey: QUERY_KEYS.adminOrders('live'),

@@ -2,6 +2,7 @@ import type { SelectedAddon } from '@/types/db';
 
 export type OrderStatus = 'pending_payment' | 'paid' | 'preparing' | 'ready' | 'delivered' | 'failed';
 export type PaymentStatus = 'pending' | 'paid' | 'failed';
+export type PaymentMethod = 'phonepe' | 'cash';
 
 export type CartLine = {
   key: string;
@@ -39,6 +40,7 @@ export type OrderView = {
   notes: string | null;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod;
   totalInr: number;
   paidAt: string | null;
   preparingAt: string | null;

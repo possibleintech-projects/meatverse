@@ -13,8 +13,11 @@ import { NEXT_KITCHEN_STATUS, ORDER_STATUS } from '@/constants/orders';
 import { QUERY_KEYS } from '@/constants/query-keys';
 import { useLiveOrders } from '@/hooks/useRangeOrders';
 import { useNewOrderAlert } from '@/hooks/useNewOrderAlert';
+import { confirmAction } from '@/lib/admin/alerts';
+import { needsCashCollection } from '@/lib/admin/cash';
 import { matchesOrder } from '@/lib/admin/filter-orders';
 import { apiFetch, jsonBody } from '@/lib/api/fetcher';
+import { formatPrice } from '@/lib/menu/format-price';
 import { cn } from '@/lib/utils/cn';
 import type { OrderStatus, OrderView } from '@/types/checkout';
 
@@ -26,13 +29,27 @@ export function LiveOrders() {
   const { soundOn, toggle } = useNewOrderAlert(paidIds);
 
   const advance = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: OrderStatus }) =>
-      apiFetch<OrderView>(API.admin.order(id), { method: 'PATCH', ...jsonBody({ status }) }),
+    mutationFn: ({ id, status, collectCash }: { id: string; status: OrderStatus; collectCash?: boolean }) =>
+      apiFetch<OrderView>(API.admin.order(id), { method: 'PATCH', ...jsonBody({ status, collectCash }) }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.orders });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.display });
     },
   });
+
+  const deliver = async (order: OrderView) => {
+    if (needsCashCollection(order)) {
+      const ok = await confirmAction({
+        title: ADMIN_COPY.collectCashTitle,
+        text: ADMIN_COPY.collectCashBody(formatPrice(order.totalInr)),
+        confirmText: ADMIN_COPY.cashCollected,
+      });
+      if (!ok) return;
+      advance.mutate({ id: order.id, status: ORDER_STATUS.delivered, collectCash: true });
+      return;
+    }
+    advance.mutate({ id: order.id, status: ORDER_STATUS.delivered });
+  };
 
   const orders = (data ?? []).filter((order) => matchesOrder(order, query));
   const byStatus = (status: OrderStatus) => orders.filter((order) => order.status === status);
@@ -41,6 +58,7 @@ export function LiveOrders() {
     { title: ADMIN_COPY.preparing, list: byStatus(ORDER_STATUS.preparing), action: ADMIN_COPY.markReady },
   ];
   const ready = byStatus(ORDER_STATUS.ready);
+  const delivered = byStatus(ORDER_STATUS.delivered);
 
   return (
     <div className="space-y-4">
@@ -84,12 +102,19 @@ export function LiveOrders() {
             const busy = advance.isPending && advance.variables?.id === order.id;
             return (
               <OrderCard key={order.id} order={order} timeLabel={ADMIN_COPY.readyAt} time={order.readyAt} timeOnly>
-                <button type="button" disabled={busy} onClick={() => advance.mutate({ id: order.id, status: ORDER_STATUS.delivered })} className={cn(adminButton, 'bg-admin-green-ink px-2 text-center text-admin-bg hover:opacity-90')}>
+                <button type="button" disabled={busy} onClick={() => void deliver(order)} className={cn(adminButton, 'bg-admin-green-ink px-2 text-center text-admin-bg hover:opacity-90')}>
                   {ADMIN_COPY.markDelivered}
                 </button>
               </OrderCard>
             );
           })}
+        </div>
+      </KitchenSection>
+      <KitchenSection title={ADMIN_COPY.deliveredToday} count={delivered.length} empty={ADMIN_COPY.noDelivered} tone="text-admin-muted">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4 md:gap-2 lg:gap-3 xl:grid-cols-5">
+          {delivered.map((order) => (
+            <OrderCard key={order.id} order={order} timeOnly />
+          ))}
         </div>
       </KitchenSection>
     </div>

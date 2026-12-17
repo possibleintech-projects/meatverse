@@ -55,7 +55,10 @@ export const addonCreateSchema = z.object({
 
 export const addonUpdateSchema = addonCreateSchema.omit({ category_id: true }).partial();
 
-export const kitchenStatusSchema = z.object({ status: z.enum(['preparing', 'ready', 'delivered']) });
+export const kitchenStatusSchema = z.object({
+  status: z.enum(['preparing', 'ready', 'delivered']),
+  collectCash: z.boolean().optional(),
+});
 export const reorderSchema = z.object({
   resource: z.enum(['categories', 'items', 'addons']),
   ids: z.array(z.uuid()).min(1).max(200),

@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
-import { BarChart3, ChevronsLeft, ChevronsRight, CreditCard, ExternalLink, Flame, LayoutDashboard, LogOut, MonitorPlay, UtensilsCrossed } from 'lucide-react';
+import { Banknote, BarChart3, ChevronsLeft, ChevronsRight, CreditCard, ExternalLink, Flame, LayoutDashboard, LogOut, MonitorPlay, UtensilsCrossed } from 'lucide-react';
 import { AdminLogo } from '@/components/admin/AdminLogo';
 import { ShopToggle } from '@/components/admin/ShopToggle';
 import { usePaymentRecheck } from '@/hooks/usePaymentRecheck';
@@ -12,7 +12,7 @@ import { ADMIN_COPY, ADMIN_NAV } from '@/constants/admin';
 import { ADMIN_ROUTES, ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils/cn';
 
-const ICONS = { dashboard: LayoutDashboard, flame: Flame, card: CreditCard, chart: BarChart3, menu: UtensilsCrossed } as const;
+const ICONS = { dashboard: LayoutDashboard, flame: Flame, cash: Banknote, card: CreditCard, chart: BarChart3, menu: UtensilsCrossed } as const;
 const WIDE_QUERY = '(min-width: 1024px)';
 
 /** auto = icons only on tablets, full labels from lg; the toggle pins open/closed. */

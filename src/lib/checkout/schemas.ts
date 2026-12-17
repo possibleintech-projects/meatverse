@@ -24,3 +24,7 @@ export const createOrderSchema = z.object({
 });
 
 export const orderIdSchema = z.object({ orderId: z.uuid() });
+
+export const cashOrderSchema = createOrderSchema.extend({
+  cashReceived: z.boolean().default(true),
+});

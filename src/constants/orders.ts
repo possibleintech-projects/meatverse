@@ -15,6 +15,11 @@ export const PAYMENT_STATUS = {
   failed: 'failed',
 } as const satisfies Record<string, PaymentStatus>;
 
+export const PAYMENT_METHOD = {
+  phonepe: 'phonepe',
+  cash: 'cash',
+} as const;
+
 /** Kitchen moves an order one step at a time. */
 export const NEXT_KITCHEN_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
   paid: 'preparing',

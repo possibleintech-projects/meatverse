@@ -1,3 +1,4 @@
+import { PAYMENT_METHOD } from '@/constants/orders';
 import type { OrderView } from '@/types/checkout';
 import type { OrderWithItemsRow } from '@/types/db';
 
@@ -13,6 +14,7 @@ export function toOrderView(row: OrderWithItemsRow): OrderView {
     notes: row.notes,
     status: row.status,
     paymentStatus: row.payment_status,
+    paymentMethod: row.payment_method ?? PAYMENT_METHOD.phonepe,
     totalInr: row.total_inr,
     paidAt: row.paid_at,
     preparingAt: row.preparing_at,

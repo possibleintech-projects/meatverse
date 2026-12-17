@@ -26,7 +26,11 @@ type DashboardInput = {
 export function buildDashboardStats({ live, created, paidOrders, menu, now = Date.now() }: DashboardInput): DashboardStats {
   const today = istDate();
   const queue = live.filter((order) => order.status === ORDER_STATUS.paid);
-  const oldestPaid = queue.reduce<string | null>((oldest, order) => (order.paidAt && (!oldest || order.paidAt < oldest) ? order.paidAt : oldest), null);
+  const waitStart = (order: OrderView) => order.paidAt ?? order.createdAt;
+  const oldestPaid = queue.reduce<string | null>((oldest, order) => {
+    const at = waitStart(order);
+    return !oldest || at < oldest ? at : oldest;
+  }, null);
 
   const count = (status: string) => created.filter((order) => order.status === status).length;
   const statusRows = (

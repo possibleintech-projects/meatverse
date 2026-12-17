@@ -1,5 +1,5 @@
 import type { MenuBadge, TitleLine } from '@/types/menu';
-import type { OrderStatus, PaymentStatus } from '@/types/checkout';
+import type { OrderStatus, PaymentMethod, PaymentStatus } from '@/types/checkout';
 
 /** Row shapes as stored in Supabase (snake_case). */
 export type AdminRow = {
@@ -64,6 +64,7 @@ export type OrderRow = {
   notes: string | null;
   status: OrderStatus;
   payment_status: PaymentStatus;
+  payment_method: PaymentMethod;
   total_inr: number;
   phonepe_merchant_order_id: string | null;
   phonepe_transaction_id: string | null;
