@@ -1,0 +1,121 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CashTicketLines } from '@/components/admin/cash/CashTicketLines';
+import { dishQty, type CashDraftLine } from '@/components/admin/cash/cash-line';
+import { adminButton, adminInput } from '@/components/admin/menu/fields';
+import { SegmentedControl } from '@/components/admin/SegmentedControl';
+import { ADMIN_COPY } from '@/constants/admin';
+import { ADMIN_CASH_COPY } from '@/constants/admin-cash';
+import { API } from '@/constants/api';
+import { CHECKOUT_COPY } from '@/constants/checkout-copy';
+import { CHECKOUT_LIMITS } from '@/constants/orders';
+import { QUERY_KEYS } from '@/constants/query-keys';
+import { apiFetch, jsonBody } from '@/lib/api/fetcher';
+import { digitsOnlyPhone, INDIAN_MOBILE, normalisePhone } from '@/lib/checkout/phone';
+import { formatPrice } from '@/lib/menu/format-price';
+import { cn } from '@/lib/utils/cn';
+import type { AdminMenu } from '@/types/admin';
+import type { OrderView } from '@/types/checkout';
+
+const CASH_OPTIONS = [
+  { id: 'yes', label: ADMIN_COPY.cashReceived },
+  { id: 'no', label: ADMIN_COPY.cashNotReceived },
+] as const;
+
+type CashTicketProps = {
+  menu: AdminMenu;
+  lines: CashDraftLine[];
+  total: number;
+  onChange: (update: (lines: CashDraftLine[]) => CashDraftLine[]) => void;
+};
+
+/** The order being built. From md it stays on screen: dishes scroll inside, total and button never move. */
+export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
+  const queryClient = useQueryClient();
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [cashReceived, setCashReceived] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [lastToken, setLastToken] = useState<number | null>(null);
+  const count = dishQty(lines);
+  // The next order has started: the previous token must not come back if its dishes are cleared.
+  if (lines.length > 0 && lastToken !== null) setLastToken(null);
+
+  const create = useMutation({
+    mutationFn: () =>
+      apiFetch<OrderView>(API.admin.cashOrders, {
+        method: 'POST',
+        ...jsonBody({
+          customerName: name.trim(),
+          customerPhone: normalisePhone(phone.trim()),
+          cashReceived,
+          lines: lines.map((line) => ({ itemId: line.itemId, qty: line.qty, addonIds: line.addonIds })),
+        }),
+      }),
+    onSuccess: (order) => {
+      setName('');
+      setPhone('');
+      setCashReceived(true);
+      onChange(() => []);
+      setError(null);
+      setLastToken(order.tokenNumber);
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.orders });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.display });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.customers });
+    },
+    onError: (cause) => setError(cause instanceof Error ? cause.message : ADMIN_COPY.cashOrderFailed),
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (create.isPending) return;
+    const cleanPhone = normalisePhone(phone.trim());
+    if (lines.length === 0) return setError(ADMIN_COPY.pickDishes);
+    if (!name.trim()) return setError(ADMIN_CASH_COPY.nameRequired);
+    if (cleanPhone && !INDIAN_MOBILE.test(cleanPhone)) return setError(CHECKOUT_COPY.phoneInvalid);
+    setError(null);
+    create.mutate();
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col overflow-hidden rounded-2xl border border-admin-line bg-admin-bg shadow-sm md:max-h-[calc(100dvh-11.5rem)]">
+      <div className="flex min-h-12 shrink-0 items-center justify-between border-b border-admin-line px-3 md:px-4">
+        <h2 className="text-sm font-bold md:text-base">
+          {ADMIN_CASH_COPY.orderTitle}
+          {count > 0 ? <span className="ml-2 font-medium text-admin-muted">{ADMIN_COPY.dishCount(count)}</span> : null}
+        </h2>
+        {count > 0 ? (
+          <button type="button" onClick={() => onChange(() => [])} disabled={create.isPending} className="min-h-9 px-1 text-xs pointer-coarse:min-h-11 font-semibold text-admin-muted transition hover:text-neon-deep md:text-sm">
+            {ADMIN_CASH_COPY.clear}
+          </button>
+        ) : null}
+      </div>
+      <CashTicketLines menu={menu} lines={lines} lastToken={lastToken} onChange={onChange} />
+      <div className="shrink-0 space-y-3 border-t border-admin-line p-3 md:p-4">
+        <div className="grid grid-cols-2 gap-2 md:max-lg:grid-cols-1">
+          <label className="block text-xs font-semibold">
+            <span className="mb-1 block">{ADMIN_COPY.customerName}</span>
+            <input value={name} onChange={(event) => setName(event.target.value)} maxLength={CHECKOUT_LIMITS.nameMax} autoComplete="off" className={adminInput} />
+          </label>
+          <label className="block text-xs font-semibold">
+            <span className="mb-1 block">{ADMIN_CASH_COPY.phoneOptional}</span>
+            <input value={phone} onChange={(event) => setPhone(digitsOnlyPhone(event.target.value))} inputMode="numeric" autoComplete="off" maxLength={CHECKOUT_LIMITS.phoneDigits} className={adminInput} />
+          </label>
+        </div>
+        <SegmentedControl label={ADMIN_CASH_COPY.cashStatus} options={CASH_OPTIONS} value={cashReceived ? 'yes' : 'no'} onChange={(value) => setCashReceived(value === 'yes')} className="flex" />
+        {error ? <p role="alert" className="text-sm font-semibold text-neon-deep">{error}</p> : null}
+        <div className="flex items-center gap-3">
+          <p className="shrink-0 leading-none">
+            <span className="block text-xs text-admin-muted">{ADMIN_COPY.cashTotal}</span>
+            <span className="mt-1 block font-display text-2xl font-bold tabular-nums">{formatPrice(total)}</span>
+          </p>
+          <button type="submit" disabled={create.isPending} className={cn(adminButton, 'min-h-12 flex-1 bg-neon-deep text-admin-bg hover:bg-neon')}>
+            {create.isPending ? ADMIN_COPY.addingCashOrder : ADMIN_COPY.addCashOrder}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}

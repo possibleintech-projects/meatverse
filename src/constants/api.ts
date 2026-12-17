@@ -11,6 +11,8 @@ export const API = {
     orders: '/api/admin/orders',
     order: (id: string) => `/api/admin/orders/${id}`,
     cashOrders: '/api/admin/cash-orders',
+    customers: '/api/admin/customers',
+    customer: (phone: string) => `/api/admin/customers/${phone}`,
     shop: '/api/admin/shop',
     recheckPayments: '/api/admin/payments/recheck',
     menu: '/api/admin/menu',

@@ -11,3 +11,8 @@ export function digitsOnlyPhone(value: string): string {
 export function normalisePhone(value: string): string {
   return value.replace(/[\s-]/g, '').replace(/^(\+91|91|0)(?=\d{10}$)/, '');
 }
+
+/** 98765 43210: easier to read back to a customer. */
+export function formatPhone(phone: string): string {
+  return phone.replace(/^(\d{5})(\d{5})$/, '$1 $2');
+}

@@ -46,3 +46,18 @@ export type RecheckOutcome = 'paid' | 'failed' | 'pending' | 'amount_mismatch' |
 
 /** One order: { outcome }. All unpaid: counts per outcome (null when an automatic run was skipped). */
 export type RecheckResult = { outcome: RecheckOutcome } | (Record<RecheckOutcome, number> & { checked: number }) | null;
+
+export type CustomerSummary = {
+  phone: string;
+  name: string;
+  visits: number;
+  lastOrderAt: string;
+  spendInr: number;
+};
+
+export type CustomerList = {
+  customers: CustomerSummary[];
+  untrackedCount: number;
+};
+
+export type CustomerDetail = CustomerSummary & { orders: OrderView[] };

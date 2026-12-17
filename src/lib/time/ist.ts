@@ -106,3 +106,12 @@ export function previousRange(range: { from: string; to: string }): { from: stri
   if (isMonday && length > 1 && length <= 7) return { from: addDays(from, -7), to: addDays(to, -7) };
   return { from: addDays(from, -length), to: addDays(from, -1) };
 }
+
+const relativeFormatter = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' });
+const RELATIVE_DAYS_MAX = 60;
+
+/** "today", "yesterday", "5 days ago", "3 months ago", counted in IST calendar days. */
+export function formatIstDaysAgo(iso: string): string {
+  const days = daysInRange(istDate(new Date(iso)), istDate()) - 1;
+  return days < RELATIVE_DAYS_MAX ? relativeFormatter.format(-days, 'day') : relativeFormatter.format(-Math.floor(days / 30), 'month');
+}

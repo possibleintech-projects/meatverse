@@ -8,6 +8,7 @@ export const ADMIN_NAV = [
   { href: ADMIN_ROUTES.dashboard, label: 'Dashboard', icon: 'dashboard' },
   { href: ADMIN_ROUTES.orders, label: 'Live', icon: 'flame' },
   { href: ADMIN_ROUTES.cash, label: 'Cash', icon: 'cash' },
+  { href: ADMIN_ROUTES.customers, label: 'Customers', icon: 'people' },
   { href: ADMIN_ROUTES.payments, label: 'Payments', icon: 'card' },
   { href: ADMIN_ROUTES.revenue, label: 'Revenue', icon: 'chart' },
   { href: ADMIN_ROUTES.menu, label: 'Menu', icon: 'menu' },
