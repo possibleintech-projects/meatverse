@@ -161,6 +161,7 @@ export const ADMIN_COPY = {
   fieldRequired: (label: string) => `${label} is required.`,
   menuImageHint: 'Leave empty to hide “View menu” for this category on the website.',
   dishImageHint: 'Leave empty to hide “View story” for this category on the website.',
+  dishPhotoHint: 'Shown on the Cash page. Leave empty to use the category photo.',
   photoHint: 'Shown on the menu card and at the top of the category page.',
   menuImage: 'Menu board',
   dishImage: 'Story poster',

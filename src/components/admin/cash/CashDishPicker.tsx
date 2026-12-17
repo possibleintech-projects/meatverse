@@ -7,6 +7,7 @@ import { CashDishTile } from '@/components/admin/cash/CashDishTile';
 import { dishQty, type CashDraftLine } from '@/components/admin/cash/cash-line';
 import { ADMIN_COPY } from '@/constants/admin';
 import { ADMIN_CASH_COPY } from '@/constants/admin-cash';
+import { resolveMedia } from '@/lib/media/url';
 import type { AdminCategory, AdminMenu } from '@/types/admin';
 import type { ItemRow } from '@/types/db';
 
@@ -63,7 +64,15 @@ export function CashDishPicker({ menu, lines, onAdd, onRemove }: CashDishPickerP
               <h2 className="mb-2 text-sm font-semibold">{category.name}</h2>
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
                 {items.map((item) => (
-                  <CashDishTile key={item.id} name={item.name} priceInr={item.price_inr} qty={dishQty(lines, item.id)} onAdd={() => onAdd(item, category)} onRemove={() => onRemove(item.id)} />
+                  <CashDishTile
+                    key={item.id}
+                    name={item.name}
+                    photo={resolveMedia(item.photo || category.photo || category.dish_image || category.menu_image)}
+                    priceInr={item.price_inr}
+                    qty={dishQty(lines, item.id)}
+                    onAdd={() => onAdd(item, category)}
+                    onRemove={() => onRemove(item.id)}
+                  />
                 ))}
               </ul>
             </section>

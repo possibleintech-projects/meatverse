@@ -40,6 +40,8 @@ export type ItemRow = {
   price_inr: number;
   note: string;
   badge: MenuBadge | null;
+  /** Empty or absent: use the category photo. Absent until the photo migration is applied. */
+  photo?: string;
   sort_order: number;
   is_active: boolean;
 };

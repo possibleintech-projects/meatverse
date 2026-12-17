@@ -9,7 +9,7 @@ export const ADMIN_CASH_COPY = {
   clear: 'Clear',
   emptyTitle: 'No dishes yet',
   emptyHint: 'Tap a dish to add it. Tap again for one more.',
-  addOptions: 'Add options',
+  addonsFor: (name: string) => `Add-ons for ${name}`,
   reviewOrder: 'Review order',
   nameRequired: 'Enter the customer name.',
   phoneOptional: 'Phone (optional)',

@@ -15,7 +15,7 @@ export type { RowChanges };
 type EditableRowProps = {
   values: RowValues;
   editTitle: string;
-  withBadge?: boolean;
+  isDish?: boolean;
   active: boolean;
   onSave: (changes: RowChanges) => Promise<boolean>;
   onToggle: (next: boolean) => void;
@@ -27,7 +27,7 @@ type EditableRowProps = {
 const iconButton = 'inline-flex size-9 items-center justify-center rounded-full text-admin-muted transition';
 
 /** A dish, add-on or modifier: details, visibility switch, order arrows, edit and delete. */
-export function EditableRow({ values, editTitle, withBadge = false, active, onSave, onToggle, onDelete, reorder }: EditableRowProps) {
+export function EditableRow({ values, editTitle, isDish = false, active, onSave, onToggle, onDelete, reorder }: EditableRowProps) {
   const [editing, setEditing] = useState(false);
 
   return (
@@ -53,7 +53,7 @@ export function EditableRow({ values, editTitle, withBadge = false, active, onSa
           <span className="sr-only">{`${ADMIN_COPY.delete}: ${values.name}`}</span>
         </button>
       </div>
-      {editing ? <ItemFormModal title={editTitle} values={values} withBadge={withBadge} onSave={onSave} onClose={() => setEditing(false)} /> : null}
+      {editing ? <ItemFormModal title={editTitle} values={values} isDish={isDish} onSave={onSave} onClose={() => setEditing(false)} /> : null}
     </li>
   );
 }

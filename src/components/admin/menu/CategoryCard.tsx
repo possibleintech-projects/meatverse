@@ -81,9 +81,9 @@ export function CategoryCard({ category, query, index, count, onMove }: Category
             {items.map((item, itemIndex) => (
               <EditableRow
                 key={item.id}
-                values={{ name: item.name, priceInr: item.price_inr, note: item.note, badge: item.badge }}
+                values={{ name: item.name, priceInr: item.price_inr, note: item.note, badge: item.badge, photo: item.photo }}
                 editTitle={ADMIN_COPY.editDish}
-                withBadge
+                isDish
                 active={item.is_active}
                 onSave={(values) => run({ action: 'update', resource: 'items', id: item.id, values }, item.name)}
                 onToggle={(next) => void run({ action: 'update', resource: 'items', id: item.id, values: { is_active: next } }, item.name)}
