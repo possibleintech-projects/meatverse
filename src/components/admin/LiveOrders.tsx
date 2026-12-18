@@ -28,7 +28,7 @@ export function LiveOrders() {
   const queryClient = useQueryClient();
   const [query, setQuery] = useState('');
   const { data, isError } = useLiveOrders();
-  // The chime itself runs in NewOrderWatcher (admin shell), so it also sounds on other pages.
+  // The beep itself runs in NewOrderWatcher (admin shell), so it also sounds on other pages.
   const { soundOn, toggle } = useOrderSound();
 
   // Orders being moved right now. Several can run at once, so each card tracks its own.

@@ -4,13 +4,15 @@ import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { NEW_ORDER_ALERT } from '@/constants/admin';
 
 const SOUND_PREF_KEY = 'meatverse-admin-sound-v1';
+const VOLUME_PREF_KEY = 'meatverse-admin-volume-v1';
 
 /*
- * Sound state lives at module level, so it survives moving between admin pages. The choice is kept in
+ * Sound state (on/off and volume) lives at module level, so it survives moving between admin pages. Both are kept in
  * localStorage so a reload or reopening the app remembers it; browsers then only start audio after the
  * next tap anywhere on the page.
  */
 let soundOn = readPref();
+let volume = readVolume();
 let audio: AudioContext | null = null;
 let output: AudioNode | null = null;
 const listeners = new Set<() => void>();
@@ -21,6 +23,50 @@ function readPref(): boolean {
   } catch {
     return false;
   }
+}
+
+/** Saved volume (0.1–2), or the default when none is saved yet. */
+function readVolume(): number {
+  try {
+    const saved = typeof window === 'undefined' ? NaN : Number(window.localStorage.getItem(VOLUME_PREF_KEY));
+    return Number.isFinite(saved) && saved > 0 ? clampVolume(saved) : NEW_ORDER_ALERT.volume;
+  } catch {
+    return NEW_ORDER_ALERT.volume;
+  }
+}
+
+function clampVolume(value: number): number {
+  return Math.min(NEW_ORDER_ALERT.maxVolume, Math.max(NEW_ORDER_ALERT.minVolume, value));
+}
+
+function storeVolume(value: number) {
+  volume = clampVolume(value);
+  try {
+    window.localStorage.setItem(VOLUME_PREF_KEY, String(volume));
+  } catch {
+    // Volume just won't survive a reload.
+  }
+  listeners.forEach((notify) => notify());
+}
+
+/**
+ * Above 100% a pure tone cannot get any louder without clipping, so the boost reshapes it instead: a soft-clip curve
+ * that squares the wave off more as the boost grows. Same pitch, fuller and more piercing, peak still at full scale.
+ */
+const boostCurves = new Map<number, Float32Array<ArrayBuffer>>();
+function boostCurve(drive: number): Float32Array<ArrayBuffer> {
+  const key = Math.round(drive * 100);
+  let curve = boostCurves.get(key);
+  if (!curve) {
+    curve = new Float32Array(1024);
+    const k = 1 + (drive - 1) * 4;
+    for (let i = 0; i < curve.length; i += 1) {
+      const x = (i / (curve.length - 1)) * 2 - 1;
+      curve[i] = Math.tanh(k * x) / Math.tanh(k);
+    }
+    boostCurves.set(key, curve);
+  }
+  return curve;
 }
 
 function setSound(on: boolean) {
@@ -42,44 +88,48 @@ function subscribe(notify: () => void) {
 function armAudio() {
   if (!audio) {
     audio = new AudioContext();
-    // A compressor lets the tones run near full volume without clipping into a crackle.
-    const compressor = audio.createDynamicsCompressor();
-    compressor.threshold.value = -12;
-    compressor.ratio.value = 8;
-    compressor.connect(audio.destination);
-    output = compressor;
+    output = audio.destination;
   }
   if (audio.state === 'suspended') void audio.resume();
 }
 
-/** Loud two-tone "ding-dong", repeated: square waves carry much further in a noisy kitchen than a soft sine beep. */
-function chime() {
+/**
+ * The original new-order beep (one tone, repeated), made loud: full volume instead of 25%, and each beep holds
+ * at full volume before a short fade, instead of fading away from the first moment.
+ */
+function beep() {
   if (!audio || !output || audio.state !== 'running') return;
   const ctx = audio;
-  const { tonesHz, toneMs, gapMs, rounds, roundGapMs, volume, wave } = NEW_ORDER_ALERT;
-  const roundMs = tonesHz.length * (toneMs + gapMs) + roundGapMs;
-  for (let round = 0; round < rounds; round += 1) {
-    tonesHz.forEach((frequency, index) => {
-      const start = ctx.currentTime + (round * roundMs + index * (toneMs + gapMs)) / 1000;
-      const end = start + toneMs / 1000;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = wave;
-      osc.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(volume, start + 0.01);
-      gain.gain.setValueAtTime(volume, end - 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, end);
-      osc.connect(gain).connect(output!);
-      osc.start(start);
-      osc.stop(end);
-    });
+  const { frequencyHz, durationMs, repeats } = NEW_ORDER_ALERT;
+  // Up to 100%: plain volume. Above: full volume through the boost curve.
+  const level = Math.min(volume, 1);
+  let target: AudioNode = output;
+  if (volume > 1) {
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = boostCurve(volume);
+    shaper.oversample = '4x';
+    shaper.connect(output);
+    target = shaper;
+  }
+  for (let i = 0; i < repeats; i += 1) {
+    const start = ctx.currentTime + (i * durationMs * 1.6) / 1000;
+    const end = start + durationMs / 1000;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = frequencyHz;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(level, start + 0.01);
+    gain.gain.setValueAtTime(level, end - 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0001, end);
+    osc.connect(gain).connect(target);
+    osc.start(start);
+    osc.stop(end);
   }
 }
 
 /**
  * The sound on/off switch, shared by every button that shows it (top bar, Live orders).
- * Browsers block audio until a tap, so turning it on arms audio from that tap and plays the chime once.
+ * Browsers block audio until a tap, so turning it on arms audio from that tap and plays the beep once.
  */
 export function useOrderSound() {
   const on = useSyncExternalStore(subscribe, () => soundOn, () => false);
@@ -92,15 +142,26 @@ export function useOrderSound() {
     }
     armAudio();
     setSound(true);
-    // resume() is async; chime once the context is actually running.
-    void audio?.resume().then(chime);
+    // resume() is async; beep once the context is actually running.
+    void audio?.resume().then(beep);
   }, []);
 
   return { soundOn: on, toggle };
 }
 
+/** Volume slider state (0.1–2, where 1 is 100%), saved on this device, plus a test beep that also arms audio. */
+export function useOrderVolume() {
+  const current = useSyncExternalStore(subscribe, () => volume, () => NEW_ORDER_ALERT.volume);
+  const setVolume = useCallback((value: number) => storeVolume(value), []);
+  const test = useCallback(() => {
+    armAudio();
+    void audio?.resume().then(beep);
+  }, []);
+  return { volume: current, setVolume, test };
+}
+
 /**
- * Chimes and vibrates when an order id appears that was not in the previous list.
+ * Beeps and vibrates when an order id appears that was not in the previous list.
  * Mounted once in the admin shell, so it works on every admin page, also while the browser tab is in the background.
  */
 export function useNewOrderAlert(orderIds: string[] | undefined) {
@@ -126,7 +187,7 @@ export function useNewOrderAlert(orderIds: string[] | undefined) {
     if (!previous) return;
     const hasNew = orderIds.some((id) => !previous.has(id));
     if (!hasNew) return;
-    if (soundOn) chime();
+    if (soundOn) beep();
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate([...NEW_ORDER_ALERT.vibratePattern]);
   }, [orderIds]);
 }
