@@ -52,6 +52,13 @@ export function PrinterStatus() {
             </BusyLabel>
           </button>
         </>
+      ) : printer.status === 'reconnecting' ? (
+        // Still tappable: a tap reconnects at once instead of waiting for the next automatic try.
+        <button type="button" onClick={() => void run(connectPrinter)} role="status" className={cn(pill, 'border-admin-line bg-admin-soft text-admin-muted')}>
+          <BusyLabel busy busyText={ADMIN_PRINT_COPY.reconnecting(printer.name ?? '')}>
+            {ADMIN_PRINT_COPY.reconnecting(printer.name ?? '')}
+          </BusyLabel>
+        </button>
       ) : (
         <button
           type="button"
@@ -61,7 +68,7 @@ export function PrinterStatus() {
         >
           <BusyLabel busy={printer.status === 'connecting'} busyText={ADMIN_PRINT_COPY.connecting}>
             <Bluetooth className="size-4 shrink-0" aria-hidden />
-            {ADMIN_PRINT_COPY.connect}
+            {printer.name ? ADMIN_PRINT_COPY.reconnect(printer.name) : ADMIN_PRINT_COPY.connect}
           </BusyLabel>
         </button>
       )}

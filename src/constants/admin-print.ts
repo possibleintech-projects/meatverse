@@ -4,6 +4,8 @@ import { CONTACT, SITE } from '@/constants/site';
 export const ADMIN_PRINT_COPY = {
   connect: 'Connect printer',
   connecting: 'Connecting…',
+  reconnect: (name: string) => `Reconnect ${name}`,
+  reconnecting: (name: string) => `Reconnecting ${name}…`,
   connected: (name: string) => `${name} connected`,
   testPrint: 'Test print',
   unsupported: 'Printing needs Chrome on an Android phone or tablet.',
@@ -49,6 +51,10 @@ export const PRINTER = {
   chunk: 100,
   safeChunk: 20,
   storageKey: 'meatverse-printer-id',
+  /** Last printer's name, so after a reload the button can say "Reconnect PSF588". */
+  nameKey: 'meatverse-printer-name',
+  /** Reconnecting by itself after the link drops: delays double from baseDelay up to maxDelay, for this many tries. */
+  retry: { attempts: 8, baseDelay: 1000, maxDelay: 30_000, advertWait: 10_000 },
   /** GATT services cheap Bluetooth receipt printers expose for printing. */
   services: [
     '000018f0-0000-1000-8000-00805f9b34fb',

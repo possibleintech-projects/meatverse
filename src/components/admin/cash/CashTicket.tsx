@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CashChange } from '@/components/admin/cash/CashChange';
+import { CashChange, CashChangeResult } from '@/components/admin/cash/CashChange';
 import { CashTicketLines } from '@/components/admin/cash/CashTicketLines';
 import { dishQty, type CashDraftLine } from '@/components/admin/cash/cash-line';
 import { adminButton, adminInput } from '@/components/admin/menu/fields';
@@ -25,6 +25,9 @@ import { printBill } from '@/lib/printer/print';
 import { cn } from '@/lib/utils/cn';
 import type { AdminMenu } from '@/types/admin';
 import type { OrderView } from '@/types/checkout';
+
+/** Shorter than the usual admin input, so the bottom section leaves more room for dishes. */
+const field = cn(adminInput, 'min-h-9 md:min-h-10');
 
 const CASH_OPTIONS = [
   { id: 'yes', label: ADMIN_COPY.cashReceived },
@@ -103,7 +106,8 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col overflow-hidden rounded-2xl border border-admin-line bg-admin-bg shadow-sm md:max-h-[calc(100dvh-11.5rem)]">
+    // Fixed height from md (like a POS bill panel): dishes scroll in the middle, the customer section sits at the bottom.
+    <form onSubmit={submit} noValidate className="flex flex-col overflow-hidden rounded-2xl border border-admin-line bg-admin-bg shadow-sm md:h-[calc(100dvh-11.5rem)] md:min-h-[28rem]">
       <div className="flex min-h-12 shrink-0 items-center justify-between border-b border-admin-line px-3 md:px-4">
         <h2 className="text-sm font-bold md:text-base">
           {ADMIN_CASH_COPY.orderTitle}
@@ -116,24 +120,26 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
         ) : null}
       </div>
       <CashTicketLines menu={menu} lines={lines} lastOrder={lastOrder} printNote={printNote} onChange={onChange} />
-      <div className="shrink-0 space-y-3 border-t border-admin-line p-3 md:p-4">
-        <div className="grid grid-cols-2 gap-2 md:max-lg:grid-cols-1">
-          <label className="block text-xs font-semibold">
-            <span className="mb-1 block">{ADMIN_COPY.customerName}</span>
-            <input value={name} onChange={(event) => setName(event.target.value)} maxLength={CHECKOUT_LIMITS.nameMax} autoComplete="off" className={adminInput} />
+      {/* Kept short on purpose: every line saved here is room for another dish above. Labels live in the placeholders. */}
+      <div className="mt-auto shrink-0 space-y-2 border-t border-admin-line bg-admin-bg p-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] md:p-3">
+        <div className="grid grid-cols-2 gap-1.5">
+          <label className="block">
+            <span className="sr-only">{ADMIN_COPY.customerName}</span>
+            <input value={name} onChange={(event) => setName(event.target.value)} placeholder={ADMIN_COPY.customerName} maxLength={CHECKOUT_LIMITS.nameMax} autoComplete="off" className={field} />
           </label>
-          <label className="block text-xs font-semibold">
-            <span className="mb-1 block">{ADMIN_CASH_COPY.phoneOptional}</span>
-            <input value={phone} onChange={(event) => setPhone(digitsOnlyPhone(event.target.value))} inputMode="numeric" autoComplete="off" maxLength={CHECKOUT_LIMITS.phoneDigits} className={adminInput} />
+          <label className="block">
+            <span className="sr-only">{ADMIN_CASH_COPY.phoneOptional}</span>
+            <input value={phone} onChange={(event) => setPhone(digitsOnlyPhone(event.target.value))} placeholder={ADMIN_CASH_COPY.phoneOptional} inputMode="numeric" autoComplete="off" maxLength={CHECKOUT_LIMITS.phoneDigits} className={field} />
           </label>
         </div>
-        <SegmentedControl label={ADMIN_CASH_COPY.cashStatus} options={CASH_OPTIONS} value={cashReceived ? 'yes' : 'no'} onChange={(value) => setCashReceived(value === 'yes')} className="flex" />
+        <SegmentedControl label={ADMIN_CASH_COPY.cashStatus} options={CASH_OPTIONS} value={cashReceived ? 'yes' : 'no'} onChange={(value) => setCashReceived(value === 'yes')} className="flex p-0.5" />
         {cashReceived && total > 0 ? <CashChange total={total} given={given} onGiven={setGiven} /> : null}
         {error ? <p role="alert" className="text-sm font-semibold text-neon-deep">{error}</p> : null}
         <div className="flex items-center gap-3">
           <p className="shrink-0 leading-none">
             <span className="block text-xs text-admin-muted">{ADMIN_COPY.cashTotal}</span>
-            <span className="mt-1 block font-display text-2xl font-bold tabular-nums">{formatPrice(total)}</span>
+            <span className="mt-0.5 block font-display text-2xl font-bold tabular-nums">{formatPrice(total)}</span>
+            {cashReceived ? <CashChangeResult total={total} given={given} /> : null}
           </p>
           <button type="submit" disabled={create.isPending} className={cn(adminButton, 'min-h-12 flex-1 bg-neon-deep text-admin-bg hover:bg-neon')}>
             <BusyLabel busy={create.isPending} busyText={ADMIN_BUSY.addCashOrder}>

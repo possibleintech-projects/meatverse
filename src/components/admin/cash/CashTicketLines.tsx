@@ -19,7 +19,7 @@ type CashTicketLinesProps = {
 };
 
 export function CashTicketLines({ menu, lines, lastOrder, printNote, onChange }: CashTicketLinesProps) {
-  const list = useRef<HTMLUListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const previousCount = useRef(0);
 
   // A dish added while the list is scrolled would otherwise land out of sight.
@@ -28,8 +28,10 @@ export function CashTicketLines({ menu, lines, lastOrder, printNote, onChange }:
     previousCount.current = lines.length;
   }, [lines.length]);
 
+  // From md this area takes all the height between the header and the customer section, and scrolls by itself,
+  // so the customer fields, total and Add button stay at the bottom however many dishes are added.
   return (
-    <>
+    <div ref={list} className="min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain">
       {lines.length === 0 && lastOrder !== null ? (
         <div className="bg-admin-green-soft px-4 py-5 text-center text-admin-green-ink">
           <div role="status">
@@ -50,7 +52,7 @@ export function CashTicketLines({ menu, lines, lastOrder, printNote, onChange }:
           </div>
         ) : null
       ) : (
-        <ul ref={list} className="min-h-0 divide-y divide-admin-line md:flex-1 md:overflow-y-auto">
+        <ul className="divide-y divide-admin-line">
           {lines.map((line) => (
             <CashTicketLine
               key={line.key}
@@ -62,6 +64,6 @@ export function CashTicketLines({ menu, lines, lastOrder, printNote, onChange }:
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }

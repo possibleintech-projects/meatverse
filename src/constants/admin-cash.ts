@@ -15,7 +15,7 @@ export const ADMIN_CASH_COPY = {
   phoneOptional: 'Phone (optional)',
   cashStatus: 'Cash status',
   cashGiven: 'Cash given',
-  changeHint: 'Enter cash given to see the change',
+  cashGivenShort: 'Given',
   returnChange: 'Give back',
   shortBy: 'Still to pay',
   lastToken: 'Token',
