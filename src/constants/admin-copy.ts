@@ -3,6 +3,8 @@ export const ADMIN_COPY = {
   loginTitle: 'Admin login',
   email: 'Email',
   password: 'Password',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
   signIn: 'Sign in',
   signingIn: 'Signing in…',
   invalidLogin: 'Invalid email or password.',
