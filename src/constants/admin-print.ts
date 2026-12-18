@@ -20,6 +20,7 @@ export const ADMIN_PRINT_COPY = {
   failed: (reason: string) => `Could not print: ${reason}`,
   noWritable: 'This printer has no writable Bluetooth channel.',
   cancelled: 'No printer chosen.',
+  appNoAnswer: 'The app did not respond. Update Meatverse Admin to the latest APK, then try again.',
   bill: {
     /** CONTACT.address, broken by hand so each line fits the 32-character roll. */
     address: ['Sona Tower, 88, Palani Rd,', 'New Agraharam, Begambur,', 'Dindigul - 624001'],
@@ -55,6 +56,8 @@ export const PRINTER = {
   nameKey: 'meatverse-printer-name',
   /** Android app only: Bluetooth address of the printer chosen there. */
   addressKey: 'meatverse-printer-address',
+  /** Android app: give up on a native call after this long. pick waits for staff to choose, connect for the printer. */
+  nativeTimeout: { pick: 90_000, connect: 20_000 },
   /** Reconnecting by itself after the link drops: delays double from baseDelay up to maxDelay, for this many tries. */
   retry: { attempts: 8, baseDelay: 1000, maxDelay: 30_000, advertWait: 10_000 },
   /** GATT services cheap Bluetooth receipt printers expose for printing. */

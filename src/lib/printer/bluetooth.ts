@@ -147,7 +147,7 @@ let nativeAddress: string | null = null;
 async function nativeAttach(address: string, name: string | null, quiet: boolean): Promise<void> {
   if (!quiet) set({ status: 'connecting', name });
   try {
-    await (await nativePrinter()).connect({ address });
+    await withTimeout((await nativePrinter()).connect({ address }), PRINTER.nativeTimeout.connect);
     nativeAddress = address;
     localStorage.setItem(PRINTER.addressKey, address);
     if (name) localStorage.setItem(PRINTER.nameKey, name);
@@ -158,12 +158,31 @@ async function nativeAttach(address: string, name: string | null, quiet: boolean
   }
 }
 
+/** A native call that never answers (bridge not reachable) must end in a message, not a button that does nothing. */
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(ADMIN_PRINT_COPY.appNoAnswer)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (cause) => {
+        clearTimeout(timer);
+        reject(cause);
+      },
+    );
+  });
+}
+
 async function nativeConnect(): Promise<void> {
-  const printer = await nativePrinter();
+  set({ status: 'connecting', name: storedName() });
   let picked: { address: string; name: string };
   try {
-    picked = await printer.pick();
+    const printer = await nativePrinter();
+    picked = await withTimeout(printer.pick(), PRINTER.nativeTimeout.pick);
   } catch (cause) {
+    set({ status: 'idle', name: storedName() });
     throw new Error(nativeMessage(cause, ADMIN_PRINT_COPY.cancelled));
   }
   await nativeAttach(picked.address, picked.name, false);
