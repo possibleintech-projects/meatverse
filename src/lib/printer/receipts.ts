@@ -1,5 +1,5 @@
 import { ADMIN_PRINT_COPY } from '@/constants/admin-print';
-import { IST, PAYMENT_METHOD, PAYMENT_STATUS } from '@/constants/orders';
+import { IST } from '@/constants/orders';
 import { SITE } from '@/constants/site';
 import { EscPos } from '@/lib/printer/escpos';
 import type { Raster } from '@/lib/printer/logo';
@@ -17,18 +17,18 @@ const printedAt = new Intl.DateTimeFormat('en-IN', {
 });
 
 const amount = (inr: number) => `${inr}.00`;
-const method = (order: OrderView) => (order.paymentMethod === PAYMENT_METHOD.cash ? copy.cash : copy.online);
 const when = (order: OrderView) => printedAt.format(new Date(order.paidAt ?? order.createdAt));
 
-function token(doc: EscPos, order: OrderView) {
+/** Token block. `scale` is the character size: 2 on the customer bill, 4 on the KOT so the kitchen reads it from afar. */
+function token(doc: EscPos, order: OrderView, scale: number) {
   doc.align('center').line(copy.token);
-  doc.bold(true).size(4).line(order.tokenNumber ? String(order.tokenNumber) : '-').size(1).bold(false);
+  doc.bold(true).size(scale).line(order.tokenNumber ? String(order.tokenNumber) : '-').size(1).bold(false);
   doc.line(when(order));
 }
 
 /**
  * Customer bill, in the order the shop asked for: logo, name, address, phone, a blank line,
- * big token with date and time, paid or not, items with amounts, total, globe icon + website.
+ * token with date and time, items with amounts, total, globe icon + website.
  */
 export function billBytes(order: OrderView, logo: Raster | null, website: Raster | null = null): Uint8Array {
   const doc = new EscPos();
@@ -37,11 +37,7 @@ export function billBytes(order: OrderView, logo: Raster | null, website: Raster
   doc.bold(true).size(2).line(SITE.nameUpper).size(1).bold(false);
   for (const line of copy.address) doc.line(line);
   doc.line(copy.phone).line();
-  token(doc, order);
-
-  doc.rule();
-  const paid = order.paymentStatus === PAYMENT_STATUS.paid;
-  doc.bold(true).size(1, 2).line(paid ? copy.paid(method(order)) : copy.notPaid(method(order))).size(1).bold(false);
+  token(doc, order, 2);
   doc.rule();
 
   doc.align('left').bold(true).row(copy.item, copy.amount).bold(false);
@@ -62,7 +58,7 @@ export function billBytes(order: OrderView, logo: Raster | null, website: Raster
 export function kotBytes(order: OrderView): Uint8Array {
   const doc = new EscPos();
   doc.align('center').bold(true).size(2).line(ADMIN_PRINT_COPY.kot.title).size(1).bold(false).line();
-  token(doc, order);
+  token(doc, order, 4);
   doc.line(order.customerName).rule().align('left');
   for (const item of order.items) {
     doc.bold(true).size(1, 2).wrapped(`${item.qty} x ${item.name}`).size(1).bold(false);
