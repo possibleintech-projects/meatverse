@@ -7,10 +7,12 @@ import { CashTicketLines } from '@/components/admin/cash/CashTicketLines';
 import { dishQty, type CashDraftLine } from '@/components/admin/cash/cash-line';
 import { adminButton, adminInput } from '@/components/admin/menu/fields';
 import { BusyLabel } from '@/components/admin/BusyLabel';
+import type { PrintNote } from '@/components/admin/print/PrintButtons';
 import { SegmentedControl } from '@/components/admin/SegmentedControl';
 import { ADMIN_COPY } from '@/constants/admin';
 import { ADMIN_BUSY } from '@/constants/admin-busy';
 import { ADMIN_CASH_COPY } from '@/constants/admin-cash';
+import { ADMIN_PRINT_COPY } from '@/constants/admin-print';
 import { API } from '@/constants/api';
 import { CHECKOUT_COPY } from '@/constants/checkout-copy';
 import { CHECKOUT_LIMITS } from '@/constants/orders';
@@ -18,6 +20,8 @@ import { QUERY_KEYS } from '@/constants/query-keys';
 import { apiFetch, jsonBody } from '@/lib/api/fetcher';
 import { digitsOnlyPhone, INDIAN_MOBILE, normalisePhone } from '@/lib/checkout/phone';
 import { formatPrice } from '@/lib/menu/format-price';
+import { isPrinterReady } from '@/lib/printer/bluetooth';
+import { printBill } from '@/lib/printer/print';
 import { cn } from '@/lib/utils/cn';
 import type { AdminMenu } from '@/types/admin';
 import type { OrderView } from '@/types/checkout';
@@ -42,10 +46,23 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
   const [cashReceived, setCashReceived] = useState(true);
   const [given, setGiven] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [lastToken, setLastToken] = useState<number | null>(null);
+  const [lastOrder, setLastOrder] = useState<OrderView | null>(null);
+  const [printNote, setPrintNote] = useState<PrintNote | null>(null);
   const count = dishQty(lines);
   // The next order has started: the previous token must not come back if its dishes are cleared.
-  if (lines.length > 0 && lastToken !== null) setLastToken(null);
+  if (lines.length > 0 && lastOrder !== null) setLastOrder(null);
+
+  /** Bill prints by itself when the printer is connected; otherwise the panel says so and offers Print bill. */
+  const autoPrint = async (order: OrderView) => {
+    if (!isPrinterReady()) return setPrintNote({ tone: 'error', text: ADMIN_PRINT_COPY.notConnected });
+    setPrintNote({ tone: 'info', text: ADMIN_PRINT_COPY.printing });
+    try {
+      await printBill(order);
+      setPrintNote({ tone: 'ok', text: ADMIN_PRINT_COPY.printed });
+    } catch (cause) {
+      setPrintNote({ tone: 'error', text: ADMIN_PRINT_COPY.failed(cause instanceof Error ? cause.message : String(cause)) });
+    }
+  };
 
   const create = useMutation({
     mutationFn: () =>
@@ -65,7 +82,8 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
       setGiven('');
       onChange(() => []);
       setError(null);
-      setLastToken(order.tokenNumber);
+      setLastOrder(order);
+      void autoPrint(order);
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.orders });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.display });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.customers });
@@ -97,7 +115,7 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
           </button>
         ) : null}
       </div>
-      <CashTicketLines menu={menu} lines={lines} lastToken={lastToken} onChange={onChange} />
+      <CashTicketLines menu={menu} lines={lines} lastOrder={lastOrder} printNote={printNote} onChange={onChange} />
       <div className="shrink-0 space-y-3 border-t border-admin-line p-3 md:p-4">
         <div className="grid grid-cols-2 gap-2 md:max-lg:grid-cols-1">
           <label className="block text-xs font-semibold">
