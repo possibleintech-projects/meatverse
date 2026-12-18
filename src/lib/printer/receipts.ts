@@ -19,8 +19,8 @@ const printedAt = new Intl.DateTimeFormat('en-IN', {
 const amount = (inr: number) => `${inr}.00`;
 const when = (order: OrderView) => printedAt.format(new Date(order.paidAt ?? order.createdAt));
 
-/** Token block. `scale` is the character size: 2 on the customer bill, 4 on the KOT so the kitchen reads it from afar. */
-function token(doc: EscPos, order: OrderView, scale: number) {
+/** Token block: the number at double size on both the bill and the KOT. */
+function token(doc: EscPos, order: OrderView, scale = 2) {
   doc.align('center').line(copy.token);
   doc.bold(true).size(scale).line(order.tokenNumber ? String(order.tokenNumber) : '-').size(1).bold(false);
   doc.line(when(order));
@@ -58,7 +58,7 @@ export function billBytes(order: OrderView, logo: Raster | null, website: Raster
 export function kotBytes(order: OrderView): Uint8Array {
   const doc = new EscPos();
   doc.align('center').bold(true).size(2).line(ADMIN_PRINT_COPY.kot.title).size(1).bold(false).line();
-  token(doc, order, 4);
+  token(doc, order, 2);
   doc.line(order.customerName).rule().align('left');
   for (const item of order.items) {
     doc.bold(true).size(1, 2).wrapped(`${item.qty} x ${item.name}`).size(1).bold(false);
