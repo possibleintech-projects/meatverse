@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { PaymentBadge } from '@/components/admin/PaymentBadge';
+import { PrintButtons } from '@/components/admin/print/PrintButtons';
 import { ADMIN_COPY } from '@/constants/admin';
 import { ORDER_STATUS, ORDER_STATUS_LABEL } from '@/constants/orders';
 import { needsCashCollection } from '@/lib/admin/cash';
@@ -18,6 +19,8 @@ type OrderCardProps = {
   time?: string | null;
   /** Live screens are always today: show just the time. */
   timeOnly?: boolean;
+  /** Show Print bill / Print KOT (live screens). */
+  printable?: boolean;
   children?: ReactNode;
 };
 
@@ -62,7 +65,7 @@ function CollectCash({ order }: { order: OrderView }) {
   return <p className="mt-1 text-[0.65rem] font-semibold text-admin-amber-ink lg:text-xs">{ADMIN_COPY.collectCash}</p>;
 }
 
-export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel = ADMIN_COPY.paidAt, time, timeOnly = false, children }: OrderCardProps) {
+export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel = ADMIN_COPY.paidAt, time, timeOnly = false, printable = false, children }: OrderCardProps) {
   const at = time ?? order.paidAt ?? order.createdAt;
   const when = `${timeLabel} ${timeOnly ? formatIstTime(at) : formatIstDateTime(at)}`.trim();
   const frame = cn('min-w-0 rounded-xl border bg-admin-bg shadow-sm lg:rounded-2xl', highlight ? 'border-neon-deep ring-2 ring-neon/30' : order.status === 'ready' ? 'border-admin-green/50 border-t-4 border-t-lime' : 'border-admin-line');
@@ -86,6 +89,11 @@ export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel
           <Dishes order={order} />
           <Notes notes={order.notes} />
           <CollectCash order={order} />
+          {printable ? (
+            <div className="mt-1.5 max-w-80">
+              <PrintButtons order={order} size="sm" />
+            </div>
+          ) : null}
         </div>
         <div className="flex w-28 shrink-0 flex-col items-end justify-between gap-1.5 lg:w-40">
           <p className="font-display text-base font-bold lg:text-xl">{formatPrice(order.totalInr)}</p>
@@ -120,6 +128,11 @@ export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel
       <div className="mt-auto pt-1.5">
         <p className="font-display text-base font-bold lg:text-lg">{formatPrice(order.totalInr)}</p>
         {children ? <div className="mt-1 [&>*]:w-full">{children}</div> : null}
+        {printable ? (
+          <div className="mt-1.5">
+            <PrintButtons order={order} size="sm" />
+          </div>
+        ) : null}
       </div>
     </article>
   );

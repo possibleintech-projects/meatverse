@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/components/admin/PageHeader';
+import { PrinterStatus } from '@/components/admin/print/PrinterStatus';
 import { CashDishPicker } from '@/components/admin/cash/CashDishPicker';
 import { CashTicket } from '@/components/admin/cash/CashTicket';
 import { addDish, dishQty, lineTotal, removeDish, type CashDraftLine } from '@/components/admin/cash/cash-line';
@@ -30,7 +31,7 @@ export function CashOrders() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={ADMIN_COPY.cashTitle} description={ADMIN_COPY.pageSubtitles.cash} />
+      <PageHeader title={ADMIN_COPY.cashTitle} description={ADMIN_COPY.pageSubtitles.cash} actions={<PrinterStatus />} />
       {isError ? <p className="text-neon-deep">{ADMIN_COPY.loadError}</p> : null}
       {menu ? (
         <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-6">

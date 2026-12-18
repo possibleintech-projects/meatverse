@@ -7,6 +7,7 @@ import { Bell, BellOff } from 'lucide-react';
 import { AdminSearch } from '@/components/admin/AdminSearch';
 import { BusyLabel } from '@/components/admin/BusyLabel';
 import { OrderCard } from '@/components/admin/OrderCard';
+import { PrinterStatus } from '@/components/admin/print/PrinterStatus';
 import { adminButton, adminPill } from '@/components/admin/menu/fields';
 import { ADMIN_COPY } from '@/constants/admin';
 import { ADMIN_BUSY } from '@/constants/admin-busy';
@@ -85,10 +86,13 @@ export function LiveOrders() {
         title={ADMIN_COPY.liveTitle}
         description={ADMIN_COPY.pageSubtitles.live}
         actions={
-          <button type="button" onClick={toggle} aria-pressed={soundOn} title={soundOn ? ADMIN_COPY.soundMute : ADMIN_COPY.soundOff} className={cn(adminPill, 'inline-flex items-center gap-2 border', soundOn ? 'border-neon-deep text-neon-deep' : 'border-admin-line text-admin-muted')}>
-            {soundOn ? <Bell className="size-4" aria-hidden /> : <BellOff className="size-4" aria-hidden />}
-            {soundOn ? ADMIN_COPY.soundOn : ADMIN_COPY.soundOff}
-          </button>
+          <>
+            <PrinterStatus />
+            <button type="button" onClick={toggle} aria-pressed={soundOn} title={soundOn ? ADMIN_COPY.soundMute : ADMIN_COPY.soundOff} className={cn(adminPill, 'inline-flex items-center gap-2 border', soundOn ? 'border-neon-deep text-neon-deep' : 'border-admin-line text-admin-muted')}>
+              {soundOn ? <Bell className="size-4" aria-hidden /> : <BellOff className="size-4" aria-hidden />}
+              {soundOn ? ADMIN_COPY.soundOn : ADMIN_COPY.soundOff}
+            </button>
+          </>
         }
       />
       <AdminSearch value={query} onChange={setQuery} placeholder={ADMIN_COPY.search} />
@@ -102,7 +106,7 @@ export function LiveOrders() {
                 const next = NEXT_KITCHEN_STATUS[order.status];
                 const busy = busyIds.has(order.id);
                 return (
-                  <OrderCard key={order.id} order={order} layout="row" highlight={order.status === ORDER_STATUS.paid} timeOnly>
+                  <OrderCard key={order.id} order={order} layout="row" highlight={order.status === ORDER_STATUS.paid} timeOnly printable>
                     {next ? (
                       <button type="button" disabled={busy} onClick={() => void move({ id: order.id, status: next })} className={cn(adminButton, 'gap-1.5 px-2 md:whitespace-nowrap text-center leading-tight text-admin-bg md:text-[0.65rem] lg:text-sm', next === ORDER_STATUS.ready ? 'bg-admin-green-ink hover:opacity-90' : 'bg-neon-deep hover:bg-neon')}>
                         <BusyLabel busy={busy} busyText={column.busyText}>
@@ -122,7 +126,7 @@ export function LiveOrders() {
           {ready.map((order) => {
             const busy = busyIds.has(order.id);
             return (
-              <OrderCard key={order.id} order={order} timeLabel={ADMIN_COPY.readyAt} time={order.readyAt} timeOnly>
+              <OrderCard key={order.id} order={order} timeLabel={ADMIN_COPY.readyAt} time={order.readyAt} timeOnly printable>
                 <button type="button" disabled={busy} onClick={() => void deliver(order)} className={cn(adminButton, 'bg-admin-green-ink px-2 text-center text-admin-bg hover:opacity-90')}>
                   <BusyLabel busy={busy} busyText={ADMIN_BUSY.markDelivered}>
                     {ADMIN_COPY.markDelivered}
@@ -136,7 +140,7 @@ export function LiveOrders() {
       <KitchenSection title={ADMIN_COPY.deliveredToday} count={delivered.length} empty={ADMIN_COPY.noDelivered} tone="text-admin-muted">
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4 md:gap-2 lg:gap-3 xl:grid-cols-5">
           {delivered.map((order) => (
-            <OrderCard key={order.id} order={order} timeOnly />
+            <OrderCard key={order.id} order={order} timeOnly printable />
           ))}
         </div>
       </KitchenSection>
