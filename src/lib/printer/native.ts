@@ -18,9 +18,22 @@ export const isNativeApp = (): boolean =>
 
 let plugin: Promise<ThermalPrinter> | null = null;
 
-/** Loaded on first use so the website bundle and server rendering never touch Capacitor. */
+/**
+ * Loaded on first use so the website bundle and server rendering never touch Capacitor.
+ * The plugin proxy answers to any property, `then` included, so it must never be the value a promise resolves to:
+ * the promise would call proxy.then(), a native method that does not exist, and wait forever. Resolve to a plain
+ * object of wrappers instead.
+ */
 export function nativePrinter(): Promise<ThermalPrinter> {
-  plugin ??= import('@capacitor/core').then(({ registerPlugin }) => registerPlugin<ThermalPrinter>('ThermalPrinter'));
+  plugin ??= import('@capacitor/core').then(({ registerPlugin }) => {
+    const proxy = registerPlugin<ThermalPrinter>('ThermalPrinter');
+    return {
+      pick: () => proxy.pick(),
+      connect: (options) => proxy.connect(options),
+      write: (options) => proxy.write(options),
+      disconnect: () => proxy.disconnect(),
+    };
+  });
   return plugin;
 }
 

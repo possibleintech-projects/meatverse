@@ -1,7 +1,7 @@
 'use client';
 
 import { PageHeader } from '@/components/admin/PageHeader';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff } from 'lucide-react';
 import { AdminSearch } from '@/components/admin/AdminSearch';
@@ -15,7 +15,7 @@ import { API } from '@/constants/api';
 import { NEXT_KITCHEN_STATUS, ORDER_STATUS } from '@/constants/orders';
 import { QUERY_KEYS } from '@/constants/query-keys';
 import { useLiveOrders } from '@/hooks/useRangeOrders';
-import { useNewOrderAlert } from '@/hooks/useNewOrderAlert';
+import { useOrderSound } from '@/hooks/useNewOrderAlert';
 import { confirmAction } from '@/lib/admin/alerts';
 import { needsCashCollection } from '@/lib/admin/cash';
 import { matchesOrder } from '@/lib/admin/filter-orders';
@@ -28,8 +28,8 @@ export function LiveOrders() {
   const queryClient = useQueryClient();
   const [query, setQuery] = useState('');
   const { data, isError } = useLiveOrders();
-  const paidIds = useMemo(() => data?.filter((order) => order.status === ORDER_STATUS.paid).map((order) => order.id), [data]);
-  const { soundOn, toggle } = useNewOrderAlert(paidIds);
+  // The chime itself runs in NewOrderWatcher (admin shell), so it also sounds on other pages.
+  const { soundOn, toggle } = useOrderSound();
 
   // Orders being moved right now. Several can run at once, so each card tracks its own.
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());

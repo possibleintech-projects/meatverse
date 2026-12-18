@@ -39,10 +39,14 @@ export const REVENUE_PRESETS = [
   { id: 'custom', label: 'Custom' },
 ] as const;
 
-/** Short beep for a new paid order. */
+/** Loud "ding-dong" for a new paid order: each round plays tonesHz in order; volume is 0–1 per tone. */
 export const NEW_ORDER_ALERT = {
-  frequencyHz: 880,
-  durationMs: 350,
-  repeats: 3,
-  vibratePattern: [200, 100, 200],
+  tonesHz: [1318, 988],
+  toneMs: 380,
+  gapMs: 60,
+  rounds: 3,
+  roundGapMs: 250,
+  volume: 0.9,
+  wave: 'square' as OscillatorType,
+  vibratePattern: [400, 150, 400, 150, 400],
 } as const;

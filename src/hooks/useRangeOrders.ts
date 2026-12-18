@@ -36,6 +36,8 @@ export function useLiveOrders() {
     queryKey: QUERY_KEYS.adminOrders('live'),
     queryFn: () => apiFetch<OrderView[]>(`${API.admin.orders}?view=live`),
     refetchInterval: POLL_MS.adminLive,
+    // Keep polling while the tab is hidden, so the new-order chime still sounds from another tab.
+    refetchIntervalInBackground: true,
     staleTime: 0,
   });
 }

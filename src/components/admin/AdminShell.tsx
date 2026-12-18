@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { Banknote, BarChart3, ChevronsLeft, ChevronsRight, CreditCard, ExternalLink, Flame, LayoutDashboard, LogOut, MonitorPlay, Users, UtensilsCrossed } from 'lucide-react';
 import { AdminLogo } from '@/components/admin/AdminLogo';
+import { NewOrderWatcher } from '@/components/admin/NewOrderWatcher';
 // Shop open/close is hidden while only manual (cash) orders are taken. Uncomment this and <ShopToggle /> below to bring it back.
 // import { ShopToggle } from '@/components/admin/ShopToggle';
 import { usePaymentRecheck } from '@/hooks/usePaymentRecheck';
@@ -115,6 +116,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </Link>
           <div className="flex items-center gap-1.5 md:gap-2">
             {/* <ShopToggle /> */}
+            <NewOrderWatcher />
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: ADMIN_ROUTES.login })}
