@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { AdminSearch } from '@/components/admin/AdminSearch';
+import { DownloadPdfButton } from '@/components/admin/DownloadPdfButton';
 import { SegmentedControl } from '@/components/admin/SegmentedControl';
 import { CustomerColumns, CustomerRow } from '@/components/admin/customers/CustomerRow';
 import { ADMIN_COPY } from '@/constants/admin';
@@ -42,11 +43,25 @@ export function CustomerList() {
     { id: 'all', label: ADMIN_CUSTOMER_COPY.filterAll(customers.length) },
     { id: 'repeat', label: ADMIN_CUSTOMER_COPY.filterRepeat(customers.filter(isRepeat).length) },
   ] as const;
+  async function downloadPdf() {
+    const { downloadCustomersReport } = await import('@/lib/pdf/customers-report');
+    await downloadCustomersReport({
+      customers: shown,
+      repeatOnly: group === 'repeat',
+      sortLabel: SORTS.find((option) => option.id === sort)?.label ?? '',
+      query,
+      untrackedCount: data?.untrackedCount ?? 0,
+    });
+  }
   const empty = query.trim() ? ADMIN_CUSTOMER_COPY.noMatch : group === 'repeat' ? ADMIN_CUSTOMER_COPY.noRepeat : ADMIN_CUSTOMER_COPY.noCustomers;
 
   return (
     <div className="space-y-4">
-      <PageHeader title={ADMIN_CUSTOMER_COPY.title} description={ADMIN_CUSTOMER_COPY.subtitle} />
+      <PageHeader
+        title={ADMIN_CUSTOMER_COPY.title}
+        description={ADMIN_CUSTOMER_COPY.subtitle}
+        actions={<DownloadPdfButton onDownload={downloadPdf} disabled={shown.length === 0} />}
+      />
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
         <div className="min-w-0 flex-1">
           <AdminSearch value={query} onChange={setQuery} placeholder={ADMIN_CUSTOMER_COPY.search} />

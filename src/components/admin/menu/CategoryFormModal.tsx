@@ -5,7 +5,9 @@ import { AdminModal } from '@/components/admin/menu/AdminModal';
 import { FieldMark } from '@/components/admin/menu/FieldMark';
 import { adminButton, adminInput } from '@/components/admin/menu/fields';
 import { ImageUploadField } from '@/components/admin/menu/ImageUploadField';
+import { BusyLabel } from '@/components/admin/BusyLabel';
 import { ADMIN_COPY } from '@/constants/admin';
+import { ADMIN_BUSY } from '@/constants/admin-busy';
 import { useMenuAction } from '@/hooks/useAdminMenu';
 import { cn } from '@/lib/utils/cn';
 import type { AdminCategory } from '@/types/admin';
@@ -125,7 +127,9 @@ export function CategoryFormModal({ category, onClose }: CategoryFormModalProps)
         ))}
         <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
           <button type="button" onClick={onClose} className={cn(adminButton, 'border border-admin-line text-admin-muted')}>{ADMIN_COPY.cancel}</button>
-          <button type="submit" disabled={isPending || uploading > 0} className={cn(adminButton, 'bg-neon-deep text-admin-bg hover:bg-neon')}>{ADMIN_COPY.save}</button>
+          <button type="submit" disabled={isPending || uploading > 0} className={cn(adminButton, 'bg-neon-deep text-admin-bg hover:bg-neon')}>
+            <BusyLabel busy={isPending} busyText={ADMIN_BUSY.save}>{ADMIN_COPY.save}</BusyLabel>
+          </button>
         </div>
       </form>
     </AdminModal>

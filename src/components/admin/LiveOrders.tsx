@@ -5,9 +5,11 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff } from 'lucide-react';
 import { AdminSearch } from '@/components/admin/AdminSearch';
+import { BusyLabel } from '@/components/admin/BusyLabel';
 import { OrderCard } from '@/components/admin/OrderCard';
 import { adminButton, adminPill } from '@/components/admin/menu/fields';
 import { ADMIN_COPY } from '@/constants/admin';
+import { ADMIN_BUSY } from '@/constants/admin-busy';
 import { API } from '@/constants/api';
 import { NEXT_KITCHEN_STATUS, ORDER_STATUS } from '@/constants/orders';
 import { QUERY_KEYS } from '@/constants/query-keys';
@@ -28,14 +30,31 @@ export function LiveOrders() {
   const paidIds = useMemo(() => data?.filter((order) => order.status === ORDER_STATUS.paid).map((order) => order.id), [data]);
   const { soundOn, toggle } = useNewOrderAlert(paidIds);
 
+  // Orders being moved right now. Several can run at once, so each card tracks its own.
+  const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());
   const advance = useMutation({
     mutationFn: ({ id, status, collectCash }: { id: string; status: OrderStatus; collectCash?: boolean }) =>
       apiFetch<OrderView>(API.admin.order(id), { method: 'PATCH', ...jsonBody({ status, collectCash }) }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.orders });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.display });
-    },
+    // Returning the refetch keeps the button busy until the card has moved, so it cannot be tapped twice.
+    onSuccess: () =>
+      Promise.all([queryClient.invalidateQueries({ queryKey: QUERY_KEYS.orders }), queryClient.invalidateQueries({ queryKey: QUERY_KEYS.display })]),
   });
+
+  const move = async (variables: { id: string; status: OrderStatus; collectCash?: boolean }) => {
+    if (busyIds.has(variables.id)) return;
+    setBusyIds((current) => new Set(current).add(variables.id));
+    try {
+      await advance.mutateAsync(variables);
+    } catch {
+      // Shown from advance.error below.
+    } finally {
+      setBusyIds((current) => {
+        const next = new Set(current);
+        next.delete(variables.id);
+        return next;
+      });
+    }
+  };
 
   const deliver = async (order: OrderView) => {
     if (needsCashCollection(order)) {
@@ -45,17 +64,17 @@ export function LiveOrders() {
         confirmText: ADMIN_COPY.cashCollected,
       });
       if (!ok) return;
-      advance.mutate({ id: order.id, status: ORDER_STATUS.delivered, collectCash: true });
+      void move({ id: order.id, status: ORDER_STATUS.delivered, collectCash: true });
       return;
     }
-    advance.mutate({ id: order.id, status: ORDER_STATUS.delivered });
+    void move({ id: order.id, status: ORDER_STATUS.delivered });
   };
 
   const orders = (data ?? []).filter((order) => matchesOrder(order, query));
   const byStatus = (status: OrderStatus) => orders.filter((order) => order.status === status);
   const columns = [
-    { title: ADMIN_COPY.newOrders, list: byStatus(ORDER_STATUS.paid), action: ADMIN_COPY.markPreparing },
-    { title: ADMIN_COPY.preparing, list: byStatus(ORDER_STATUS.preparing), action: ADMIN_COPY.markReady },
+    { title: ADMIN_COPY.newOrders, list: byStatus(ORDER_STATUS.paid), action: ADMIN_COPY.markPreparing, busyText: ADMIN_BUSY.markPreparing },
+    { title: ADMIN_COPY.preparing, list: byStatus(ORDER_STATUS.preparing), action: ADMIN_COPY.markReady, busyText: ADMIN_BUSY.markReady },
   ];
   const ready = byStatus(ORDER_STATUS.ready);
   const delivered = byStatus(ORDER_STATUS.delivered);
@@ -81,12 +100,14 @@ export function LiveOrders() {
             <div className="grid gap-2 lg:gap-3">
               {column.list.map((order) => {
                 const next = NEXT_KITCHEN_STATUS[order.status];
-                const busy = advance.isPending && advance.variables?.id === order.id;
+                const busy = busyIds.has(order.id);
                 return (
                   <OrderCard key={order.id} order={order} layout="row" highlight={order.status === ORDER_STATUS.paid} timeOnly>
                     {next ? (
-                      <button type="button" disabled={busy} onClick={() => advance.mutate({ id: order.id, status: next })} className={cn(adminButton, 'px-2 text-center leading-tight text-admin-bg md:text-[0.65rem] lg:text-sm', next === ORDER_STATUS.ready ? 'bg-admin-green-ink hover:opacity-90' : 'bg-neon-deep hover:bg-neon')}>
-                        {column.action}
+                      <button type="button" disabled={busy} onClick={() => void move({ id: order.id, status: next })} className={cn(adminButton, 'gap-1.5 px-2 md:whitespace-nowrap text-center leading-tight text-admin-bg md:text-[0.65rem] lg:text-sm', next === ORDER_STATUS.ready ? 'bg-admin-green-ink hover:opacity-90' : 'bg-neon-deep hover:bg-neon')}>
+                        <BusyLabel busy={busy} busyText={column.busyText}>
+                          {column.action}
+                        </BusyLabel>
                       </button>
                     ) : null}
                   </OrderCard>
@@ -99,11 +120,13 @@ export function LiveOrders() {
       <KitchenSection title={ADMIN_COPY.readyToday} count={ready.length} empty={ADMIN_COPY.noReady} tone="text-admin-green-ink">
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4 md:gap-2 lg:gap-3 xl:grid-cols-5">
           {ready.map((order) => {
-            const busy = advance.isPending && advance.variables?.id === order.id;
+            const busy = busyIds.has(order.id);
             return (
               <OrderCard key={order.id} order={order} timeLabel={ADMIN_COPY.readyAt} time={order.readyAt} timeOnly>
                 <button type="button" disabled={busy} onClick={() => void deliver(order)} className={cn(adminButton, 'bg-admin-green-ink px-2 text-center text-admin-bg hover:opacity-90')}>
-                  {ADMIN_COPY.markDelivered}
+                  <BusyLabel busy={busy} busyText={ADMIN_BUSY.markDelivered}>
+                    {ADMIN_COPY.markDelivered}
+                  </BusyLabel>
                 </button>
               </OrderCard>
             );

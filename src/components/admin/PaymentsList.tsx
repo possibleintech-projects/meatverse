@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { AdminSearch } from '@/components/admin/AdminSearch';
+import { BusyLabel } from '@/components/admin/BusyLabel';
 import { OrderCard } from '@/components/admin/OrderCard';
 import { ADMIN_COPY } from '@/constants/admin';
 import { API } from '@/constants/api';
@@ -66,8 +67,10 @@ export function PaymentsList() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => run()} disabled={busyId !== null} className={cn(adminButton, 'border border-admin-ink text-admin-ink hover:bg-admin-ink hover:text-admin-bg')}>
-          <RefreshCw className={cn('size-4', busyId === 'all' && 'animate-spin')} aria-hidden />
-          {busyId === 'all' ? ADMIN_COPY.rechecking : ADMIN_COPY.recheckAll}
+          <BusyLabel busy={busyId === 'all'} busyText={ADMIN_COPY.rechecking}>
+            <RefreshCw className="size-4" aria-hidden />
+            {ADMIN_COPY.recheckAll}
+          </BusyLabel>
         </button>
         <p className="text-xs text-admin-muted md:text-sm">{ADMIN_COPY.recheckHint}</p>
       </div>
@@ -79,7 +82,9 @@ export function PaymentsList() {
           <OrderCard key={order.id} order={order} timeLabel="" time={order.createdAt}>
             {order.status === ORDER_STATUS.pendingPayment ? (
               <button type="button" onClick={() => run(order.id)} disabled={busyId !== null} className={cn(adminButton, 'px-2 text-center leading-tight bg-admin-ink text-admin-bg hover:bg-neon-deep md:text-[0.65rem] lg:text-sm')}>
-                {busyId === order.id ? ADMIN_COPY.rechecking : ADMIN_COPY.recheck}
+                <BusyLabel busy={busyId === order.id} busyText={ADMIN_COPY.rechecking}>
+                  {ADMIN_COPY.recheck}
+                </BusyLabel>
               </button>
             ) : null}
           </OrderCard>

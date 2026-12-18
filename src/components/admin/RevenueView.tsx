@@ -1,5 +1,6 @@
 'use client';
 
+import { DownloadPdfButton } from '@/components/admin/DownloadPdfButton';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { useMemo, useState } from 'react';
 import { RangeCaption } from '@/components/admin/RangeCaption';
@@ -30,9 +31,18 @@ export function RevenueView() {
 
   const period = shortRange(range);
 
+  async function downloadPdf() {
+    const { downloadRevenueReport } = await import('@/lib/pdf/revenue-report');
+    await downloadRevenueReport({ range, orders: current.data?.orders ?? [], previous: prev, previousOrders: previous.data?.orders });
+  }
+
   return (
     <div className="space-y-3 md:space-y-4">
-      <PageHeader title={ADMIN_COPY.revenueTitle} description={ADMIN_COPY.pageSubtitles.revenue} />
+      <PageHeader
+        title={ADMIN_COPY.revenueTitle}
+        description={ADMIN_COPY.pageSubtitles.revenue}
+        actions={<DownloadPdfButton onDownload={downloadPdf} disabled={!current.data} />}
+      />
       <RevenueRange value={range} onChange={setRange} />
       <RangeCaption range={range} previous={prev} />
       {current.isError ? <p className="text-sm text-neon-deep">{ADMIN_COPY.loadError}</p> : null}

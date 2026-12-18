@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { DownloadPdfButton } from '@/components/admin/DownloadPdfButton';
 import { CustomerOrder } from '@/components/admin/customers/CustomerOrder';
 import { CustomerProfile } from '@/components/admin/customers/CustomerProfile';
 import { ADMIN_CUSTOMER_COPY } from '@/constants/admin-customers';
@@ -21,12 +22,21 @@ export function CustomerDetail({ phone }: { phone: string }) {
     refetchInterval: POLL_MS.adminLists,
   });
 
+  async function downloadPdf() {
+    if (!data) return;
+    const { downloadCustomerReport } = await import('@/lib/pdf/customer-report');
+    await downloadCustomerReport(data);
+  }
+
   return (
     <div className="space-y-3">
-      <Link href={ADMIN_ROUTES.customers} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-admin-muted transition hover:text-admin-ink">
-        <ArrowLeft className="size-4" aria-hidden />
-        {ADMIN_CUSTOMER_COPY.back}
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href={ADMIN_ROUTES.customers} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-admin-muted transition hover:text-admin-ink">
+          <ArrowLeft className="size-4" aria-hidden />
+          {ADMIN_CUSTOMER_COPY.back}
+        </Link>
+        {data ? <DownloadPdfButton onDownload={downloadPdf} /> : null}
+      </div>
       {isError ? <p className="text-neon-deep">{error.message || ADMIN_CUSTOMER_COPY.notFound}</p> : null}
       {isPending ? <p className="text-sm text-admin-muted">{ADMIN_CUSTOMER_COPY.loadingOne}</p> : null}
       {data ? (

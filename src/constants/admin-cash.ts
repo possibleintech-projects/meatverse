@@ -14,6 +14,10 @@ export const ADMIN_CASH_COPY = {
   nameRequired: 'Enter the customer name.',
   phoneOptional: 'Phone (optional)',
   cashStatus: 'Cash status',
+  cashGiven: 'Cash given',
+  changeHint: 'Enter cash given to see the change',
+  returnChange: 'Give back',
+  shortBy: 'Still to pay',
   lastToken: 'Token',
   orderAdded: 'Cash order added and sent to the kitchen.',
 } as const;

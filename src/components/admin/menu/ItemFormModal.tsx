@@ -2,9 +2,11 @@
 
 import { useState, type FormEvent } from 'react';
 import { AdminModal } from '@/components/admin/menu/AdminModal';
+import { BusyLabel } from '@/components/admin/BusyLabel';
 import { ImageUploadField } from '@/components/admin/menu/ImageUploadField';
 import { adminButton, adminInput, toPrice } from '@/components/admin/menu/fields';
 import { ADMIN_COPY } from '@/constants/admin';
+import { ADMIN_BUSY } from '@/constants/admin-busy';
 import { BADGE_LABEL } from '@/constants/copy';
 import { cn } from '@/lib/utils/cn';
 import type { MenuBadge } from '@/types/menu';
@@ -31,11 +33,12 @@ export function ItemFormModal({ title, values, isDish, onSave, onClose }: ItemFo
   const [badge, setBadge] = useState<MenuBadge | ''>(values.badge ?? '');
   const [photo, setPhoto] = useState(values.photo ?? '');
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const parsedPrice = toPrice(price);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!name.trim() || parsedPrice === null || uploading) return;
+    if (!name.trim() || parsedPrice === null || uploading || saving) return;
     const changes: RowChanges = {};
     if (name.trim() !== values.name) changes.name = name.trim();
     if (parsedPrice !== values.priceInr) changes.price_inr = parsedPrice;
@@ -43,7 +46,10 @@ export function ItemFormModal({ title, values, isDish, onSave, onClose }: ItemFo
     if (isDish && (badge || null) !== (values.badge ?? null)) changes.badge = badge || null;
     if (isDish && photo !== (values.photo ?? '')) changes.photo = photo;
     if (Object.keys(changes).length === 0) return onClose();
-    if (await onSave(changes)) onClose();
+    setSaving(true);
+    const saved = await onSave(changes);
+    setSaving(false);
+    if (saved) onClose();
   };
 
   return (
@@ -79,7 +85,9 @@ export function ItemFormModal({ title, values, isDish, onSave, onClose }: ItemFo
         ) : null}
         <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
           <button type="button" onClick={onClose} className={cn(adminButton, 'border border-admin-line text-admin-muted')}>{ADMIN_COPY.cancel}</button>
-          <button type="submit" disabled={!name.trim() || parsedPrice === null || uploading} className={cn(adminButton, 'bg-neon-deep text-admin-bg hover:bg-neon')}>{ADMIN_COPY.save}</button>
+          <button type="submit" disabled={!name.trim() || parsedPrice === null || uploading || saving} className={cn(adminButton, 'bg-neon-deep text-admin-bg hover:bg-neon')}>
+            <BusyLabel busy={saving} busyText={ADMIN_BUSY.save}>{ADMIN_COPY.save}</BusyLabel>
+          </button>
         </div>
       </form>
     </AdminModal>

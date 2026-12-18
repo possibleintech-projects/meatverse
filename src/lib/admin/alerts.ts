@@ -61,10 +61,10 @@ export async function notifySuccess(title: string): Promise<void> {
   });
 }
 
-export async function notifyError(message: string): Promise<void> {
+export async function notifyError(message: string, title: string = ADMIN_COPY.saveError): Promise<void> {
   const Swal = await swal();
   await Swal.fire({
-    title: ADMIN_COPY.saveError,
+    title,
     text: message,
     icon: 'error',
     iconColor: 'var(--color-neon-deep)',

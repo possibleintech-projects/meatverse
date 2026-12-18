@@ -2,11 +2,14 @@
 
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CashChange } from '@/components/admin/cash/CashChange';
 import { CashTicketLines } from '@/components/admin/cash/CashTicketLines';
 import { dishQty, type CashDraftLine } from '@/components/admin/cash/cash-line';
 import { adminButton, adminInput } from '@/components/admin/menu/fields';
+import { BusyLabel } from '@/components/admin/BusyLabel';
 import { SegmentedControl } from '@/components/admin/SegmentedControl';
 import { ADMIN_COPY } from '@/constants/admin';
+import { ADMIN_BUSY } from '@/constants/admin-busy';
 import { ADMIN_CASH_COPY } from '@/constants/admin-cash';
 import { API } from '@/constants/api';
 import { CHECKOUT_COPY } from '@/constants/checkout-copy';
@@ -37,6 +40,7 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [cashReceived, setCashReceived] = useState(true);
+  const [given, setGiven] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [lastToken, setLastToken] = useState<number | null>(null);
   const count = dishQty(lines);
@@ -58,6 +62,7 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
       setName('');
       setPhone('');
       setCashReceived(true);
+      setGiven('');
       onChange(() => []);
       setError(null);
       setLastToken(order.tokenNumber);
@@ -105,6 +110,7 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
           </label>
         </div>
         <SegmentedControl label={ADMIN_CASH_COPY.cashStatus} options={CASH_OPTIONS} value={cashReceived ? 'yes' : 'no'} onChange={(value) => setCashReceived(value === 'yes')} className="flex" />
+        {cashReceived && total > 0 ? <CashChange total={total} given={given} onGiven={setGiven} /> : null}
         {error ? <p role="alert" className="text-sm font-semibold text-neon-deep">{error}</p> : null}
         <div className="flex items-center gap-3">
           <p className="shrink-0 leading-none">
@@ -112,7 +118,9 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
             <span className="mt-1 block font-display text-2xl font-bold tabular-nums">{formatPrice(total)}</span>
           </p>
           <button type="submit" disabled={create.isPending} className={cn(adminButton, 'min-h-12 flex-1 bg-neon-deep text-admin-bg hover:bg-neon')}>
-            {create.isPending ? ADMIN_COPY.addingCashOrder : ADMIN_COPY.addCashOrder}
+            <BusyLabel busy={create.isPending} busyText={ADMIN_BUSY.addCashOrder}>
+              {ADMIN_COPY.addCashOrder}
+            </BusyLabel>
           </button>
         </div>
       </div>

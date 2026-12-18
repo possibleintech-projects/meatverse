@@ -1,6 +1,11 @@
 import { mediaUrl } from '@/lib/media/url';
 
 export const ASSETS = {
+  /** Inter (SIL OFL, see public/fonts/inter/OFL.txt), embedded in admin PDFs for the ₹ sign. */
+  fonts: {
+    regular: '/fonts/inter/Inter-Regular.ttf',
+    bold: '/fonts/inter/Inter-Bold.ttf',
+  },
   brand: {
     mark: '/brand/logo-mark.webp',
     /** Transparent alien-and-ring mark for the browser tab and home screen icon. */
