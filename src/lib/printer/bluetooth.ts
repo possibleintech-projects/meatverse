@@ -1,4 +1,5 @@
 import { ADMIN_PRINT_COPY, PRINTER } from '@/constants/admin-print';
+import { isNativeApp, nativeMessage, nativePrinter, toBase64 } from '@/lib/printer/native';
 
 /** The slice of Web Bluetooth used here; TypeScript's DOM types do not include it. */
 type Characteristic = {
@@ -56,7 +57,7 @@ export const printerStore = {
       listeners.delete(listener);
     };
   },
-  snapshot: (): PrinterState => (bluetooth() ? state : UNSUPPORTED),
+  snapshot: (): PrinterState => (bluetooth() || isNativeApp() ? state : UNSUPPORTED),
   serverSnapshot: (): PrinterState => SERVER,
 };
 
@@ -138,11 +139,64 @@ async function waitForAdvert(target: Device): Promise<void> {
   }
 }
 
+/* ---------- Android app: Bluetooth Classic through the native plugin ---------- */
+
+/** Printer chosen in the app, kept across restarts; the native side reconnects to it on every print. */
+let nativeAddress: string | null = null;
+
+async function nativeAttach(address: string, name: string | null, quiet: boolean): Promise<void> {
+  if (!quiet) set({ status: 'connecting', name });
+  try {
+    await (await nativePrinter()).connect({ address });
+    nativeAddress = address;
+    localStorage.setItem(PRINTER.addressKey, address);
+    if (name) localStorage.setItem(PRINTER.nameKey, name);
+    set({ status: 'connected', name });
+  } catch (cause) {
+    set({ status: 'idle', name });
+    throw new Error(nativeMessage(cause, ADMIN_PRINT_COPY.notConnected));
+  }
+}
+
+async function nativeConnect(): Promise<void> {
+  const printer = await nativePrinter();
+  let picked: { address: string; name: string };
+  try {
+    picked = await printer.pick();
+  } catch (cause) {
+    throw new Error(nativeMessage(cause, ADMIN_PRINT_COPY.cancelled));
+  }
+  await nativeAttach(picked.address, picked.name, false);
+}
+
+async function nativeRestore(): Promise<void> {
+  const address = localStorage.getItem(PRINTER.addressKey);
+  if (!address) return;
+  nativeAddress = address;
+  set({ status: 'reconnecting', name: storedName() });
+  // Printer off or away: the button then reads "Reconnect <name>", and printing still tries it.
+  await nativeAttach(address, storedName(), true).catch(() => undefined);
+}
+
+async function nativeSend(bytes: Uint8Array): Promise<void> {
+  if (!nativeAddress) throw new Error(ADMIN_PRINT_COPY.notConnected);
+  try {
+    await (await nativePrinter()).write({ address: nativeAddress, data: toBase64(bytes) });
+    if (state.status !== 'connected') set({ status: 'connected', name: storedName() });
+  } catch (cause) {
+    set({ status: 'idle', name: storedName() });
+    throw new Error(nativeMessage(cause, ADMIN_PRINT_COPY.notConnected));
+  }
+}
+
+/* ---------- Shared entry points ---------- */
+
 /**
  * Connect button. Reuses the printer this page already knows (no picker), otherwise shows Chrome's device picker.
  * Must run from a tap.
  */
 export async function connectPrinter(): Promise<void> {
+  if (isNativeApp()) return nativeConnect();
   const api = bluetooth();
   if (!api) throw new Error(ADMIN_PRINT_COPY.unsupported);
   if (device) {
@@ -170,6 +224,7 @@ export async function connectPrinter(): Promise<void> {
  */
 export function restorePrinter(): Promise<void> {
   restoring ??= (async () => {
+    if (isNativeApp()) return nativeRestore();
     const api = bluetooth();
     if (!api || state.status !== 'idle' || device) return;
     const id = localStorage.getItem(PRINTER.storageKey);
@@ -213,6 +268,7 @@ async function send(target: Characteristic, bytes: Uint8Array) {
 /** Sends one print job. Jobs run one after another so a bill and a KOT never interleave. Reconnects first if the link dropped. */
 export function printBytes(bytes: Uint8Array): Promise<void> {
   const job = queue.then(async () => {
+    if (isNativeApp()) return nativeSend(bytes);
     if (!device) throw new Error(ADMIN_PRINT_COPY.notConnected);
     if (!device.gatt?.connected || !channel) {
       stopRetrying();
@@ -226,4 +282,5 @@ export function printBytes(bytes: Uint8Array): Promise<void> {
 }
 
 /** True when a print can be attempted now: connected, or a known printer that printBytes will reconnect to. */
-export const isPrinterReady = () => device !== null && (state.status === 'connected' || state.status === 'reconnecting');
+export const isPrinterReady = () =>
+  (device !== null || nativeAddress !== null) && (state.status === 'connected' || state.status === 'reconnecting');

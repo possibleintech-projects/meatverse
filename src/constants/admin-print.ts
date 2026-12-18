@@ -8,7 +8,7 @@ export const ADMIN_PRINT_COPY = {
   reconnecting: (name: string) => `Reconnecting ${name}…`,
   connected: (name: string) => `${name} connected`,
   testPrint: 'Test print',
-  unsupported: 'Printing needs Chrome on an Android phone or tablet.',
+  unsupported: 'Printing needs the Meatverse Admin app, or Chrome on an Android phone or tablet.',
   printBill: 'Print bill',
   printKot: 'Print KOT',
   billShort: 'Bill',
@@ -53,6 +53,8 @@ export const PRINTER = {
   storageKey: 'meatverse-printer-id',
   /** Last printer's name, so after a reload the button can say "Reconnect PSF588". */
   nameKey: 'meatverse-printer-name',
+  /** Android app only: Bluetooth address of the printer chosen there. */
+  addressKey: 'meatverse-printer-address',
   /** Reconnecting by itself after the link drops: delays double from baseDelay up to maxDelay, for this many tries. */
   retry: { attempts: 8, baseDelay: 1000, maxDelay: 30_000, advertWait: 10_000 },
   /** GATT services cheap Bluetooth receipt printers expose for printing. */
