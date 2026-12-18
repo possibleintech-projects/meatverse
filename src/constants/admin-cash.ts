@@ -11,7 +11,7 @@ export const ADMIN_CASH_COPY = {
   emptyHint: 'Tap a dish to add it. Tap again for one more.',
   addonsFor: (name: string) => `Add-ons for ${name}`,
   reviewOrder: 'Review order',
-  nameRequired: 'Enter the customer name.',
+  nameOptional: 'Name (optional)',
   phoneOptional: 'Phone (optional)',
   cashStatus: 'Cash status',
   cashGiven: 'Cash given',

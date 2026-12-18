@@ -25,6 +25,13 @@ export const createOrderSchema = z.object({
 
 export const orderIdSchema = z.object({ orderId: z.uuid() });
 
+/** Counter orders: the name is optional; a blank one is saved as "Walk-in" (orders.customer_name is required). */
 export const cashOrderSchema = createOrderSchema.extend({
+  customerName: z
+    .string()
+    .trim()
+    .max(CHECKOUT_LIMITS.nameMax)
+    .optional()
+    .transform((value) => value || CHECKOUT_LIMITS.walkInName),
   cashReceived: z.boolean().default(true),
 });

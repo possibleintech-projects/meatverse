@@ -1,5 +1,5 @@
 import 'server-only';
-import { PAYMENT_STATUS } from '@/constants/orders';
+import { CHECKOUT_LIMITS, PAYMENT_STATUS } from '@/constants/orders';
 import { INDIAN_MOBILE, normalisePhone } from '@/lib/checkout/phone';
 import { ORDER_SELECT, toOrderView } from '@/lib/db/order-map';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -45,7 +45,8 @@ function toSummary(phone: string, orders: OrderView[]): CustomerSummary {
   const latest = orders[0];
   return {
     phone,
-    name: latest.customerName,
+    // A later cash order may have been saved as "Walk-in" with just the phone: keep the last real name.
+    name: orders.find((order) => order.customerName !== CHECKOUT_LIMITS.walkInName)?.customerName ?? latest.customerName,
     visits: orders.length,
     lastOrderAt: latest.createdAt,
     spendInr: orders.filter((order) => order.paymentStatus === PAYMENT_STATUS.paid).reduce((sum, order) => sum + order.totalInr, 0),

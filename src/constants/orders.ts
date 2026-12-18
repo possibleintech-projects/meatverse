@@ -67,6 +67,8 @@ export const RECENT_ORDER_STORAGE_KEY = 'meatverse-recent-order-v1';
 
 export const CHECKOUT_LIMITS = {
   nameMax: 60,
+  /** Saved as the customer name when a cash order is added without one. */
+  walkInName: 'Walk-in',
   notesMax: 200,
   phoneDigits: 10,
   maxLines: 30,

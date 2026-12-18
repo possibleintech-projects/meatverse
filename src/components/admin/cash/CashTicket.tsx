@@ -99,7 +99,6 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
     if (create.isPending) return;
     const cleanPhone = normalisePhone(phone.trim());
     if (lines.length === 0) return setError(ADMIN_COPY.pickDishes);
-    if (!name.trim()) return setError(ADMIN_CASH_COPY.nameRequired);
     if (cleanPhone && !INDIAN_MOBILE.test(cleanPhone)) return setError(CHECKOUT_COPY.phoneInvalid);
     setError(null);
     create.mutate();
@@ -124,8 +123,8 @@ export function CashTicket({ menu, lines, total, onChange }: CashTicketProps) {
       <div className="mt-auto shrink-0 space-y-2 border-t border-admin-line bg-admin-bg p-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] md:p-3">
         <div className="grid grid-cols-2 gap-1.5">
           <label className="block">
-            <span className="sr-only">{ADMIN_COPY.customerName}</span>
-            <input value={name} onChange={(event) => setName(event.target.value)} placeholder={ADMIN_COPY.customerName} maxLength={CHECKOUT_LIMITS.nameMax} autoComplete="off" className={field} />
+            <span className="sr-only">{ADMIN_CASH_COPY.nameOptional}</span>
+            <input value={name} onChange={(event) => setName(event.target.value)} placeholder={ADMIN_CASH_COPY.nameOptional} maxLength={CHECKOUT_LIMITS.nameMax} autoComplete="off" className={field} />
           </label>
           <label className="block">
             <span className="sr-only">{ADMIN_CASH_COPY.phoneOptional}</span>
