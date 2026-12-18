@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Banknote, ChevronDown } from 'lucide-react';
 import { PaymentBadge } from '@/components/admin/PaymentBadge';
 import { PrintButtons } from '@/components/admin/print/PrintButtons';
 import { ADMIN_COPY } from '@/constants/admin';
@@ -60,9 +60,22 @@ function Notes({ notes }: { notes: string | null }) {
   return notes ? <p className="mt-1 rounded-md bg-admin-soft px-1.5 py-0.5 text-[0.65rem] italic lg:text-xs">{notes}</p> : null;
 }
 
+/** Hard-to-miss reminder on a ready cash order that has not been paid: what to collect, before it leaves the counter. */
 function CollectCash({ order }: { order: OrderView }) {
   if (order.status !== ORDER_STATUS.ready || !needsCashCollection(order)) return null;
-  return <p className="mt-1 text-[0.65rem] font-semibold text-admin-amber-ink lg:text-xs">{ADMIN_COPY.collectCash}</p>;
+  return (
+    <div role="note" className="mt-2 flex items-center gap-2 rounded-xl border-2 border-admin-amber bg-admin-amber-soft px-2 py-2 text-admin-amber-ink md:gap-2.5 md:px-2.5 lg:gap-3 lg:px-3 lg:py-2.5">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-admin-amber text-admin-bg md:size-9 lg:size-10">
+        <Banknote className="size-4 md:size-5" aria-hidden />
+      </span>
+      <span className="min-w-0 leading-tight">
+        <span className="block text-sm font-bold lg:text-base">
+          {ADMIN_COPY.collectCash} <span className="font-display text-lg tabular-nums lg:text-xl">{formatPrice(order.totalInr)}</span>
+        </span>
+        <span className="block text-[0.7rem] font-medium lg:text-xs">{ADMIN_COPY.collectCashHint}</span>
+      </span>
+    </div>
+  );
 }
 
 export function OrderCard({ order, layout = 'tile', highlight = false, timeLabel = ADMIN_COPY.paidAt, time, timeOnly = false, printable = false, children }: OrderCardProps) {

@@ -47,6 +47,7 @@ export const ADMIN_COPY = {
   cashNotReceived: 'Cash not received',
   addCashOrder: 'Add cash order',
   collectCash: 'Collect cash',
+  collectCashHint: 'Before handing over',
   collectCashTitle: 'Collect cash',
   collectCashBody: (amount: string) => `Collect ${amount} from the customer before handing over the order.`,
   cashCollected: 'Cash collected',
