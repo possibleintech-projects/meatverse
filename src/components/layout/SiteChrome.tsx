@@ -11,7 +11,8 @@ import { getPublicMenu } from '@/lib/db/menu';
 
 /** Public site shell: loader, header, footer and the bulk order dialog. */
 export async function SiteChrome({ children }: { children: ReactNode }) {
-  const { categories } = await getPublicMenu();
+  const menu = await getPublicMenu();
+  const { categories } = menu;
   const navCategories = categories.map(({ slug, name, photo }) => ({ slug, name, photo }));
 
   return (
@@ -25,7 +26,7 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
       <BulkOrderProvider>
         <LoaderProvider>
           <LogoLoader />
-          <Header categories={navCategories} />
+          <Header categories={navCategories} menu={menu} />
           <main id="main">{children}</main>
           <Footer categories={navCategories} />
           <CartBar />
