@@ -1,21 +1,26 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import posthog from 'posthog-js';
 import { FieldError, RequiredMark, fieldClass } from '@/components/order/FormField';
 import { API } from '@/constants/api';
 import { CHECKOUT_COPY } from '@/constants/checkout-copy';
-import { CHECKOUT_LIMITS, RECENT_ORDER_STORAGE_KEY } from '@/constants/orders';
+import { CHECKOUT_LIMITS } from '@/constants/orders';
 import { useCart } from '@/hooks/useCart';
 import { apiFetch, jsonBody } from '@/lib/api/fetcher';
 import { digitsOnlyPhone, INDIAN_MOBILE, normalisePhone } from '@/lib/checkout/phone';
 import { cn } from '@/lib/utils/cn';
+import { RESUME_ORDER_STORAGE_KEY, saveCartDraft, savePaymentRedirect, savePendingTodayOrder } from '@/lib/orders/today-orders';
 
 type Errors = { name?: string; phone?: string };
 
-async function placeOrderAndPay(input: { customerName: string; customerPhone: string; lines: ReturnType<typeof useCart>['lines'] }) {
-  const order = await apiFetch<{ id: string }>(API.orders, {
+async function placeOrderAndPay(input: { customerName: string; customerPhone: string; lines: ReturnType<typeof useCart>['lines']; resumeOrderId?: string }) {
+  if (input.resumeOrderId) {
+    const payment = await apiFetch<{ redirectUrl: string }>(API.phonepePay, { method: 'POST', ...jsonBody({ orderId: input.resumeOrderId }) });
+    return { ...payment, orderId: input.resumeOrderId, resumed: true };
+  }
+  const order = await apiFetch<{ id: string; totalInr: number }>(API.orders, {
     method: 'POST',
     ...jsonBody({
       customerName: input.customerName,
@@ -23,8 +28,9 @@ async function placeOrderAndPay(input: { customerName: string; customerPhone: st
       lines: input.lines.map((line) => ({ itemId: line.itemId, qty: line.qty, addonIds: line.addons.map((addon) => addon.id) })),
     }),
   });
+  savePendingTodayOrder(order.id, order.totalInr, input.lines);
   const payment = await apiFetch<{ redirectUrl: string }>(API.phonepePay, { method: 'POST', ...jsonBody({ orderId: order.id }) });
-  return { ...payment, orderId: order.id };
+  return { ...payment, orderId: order.id, resumed: false };
 }
 
 export function CheckoutForm({ disabled }: { disabled: boolean }) {
@@ -32,16 +38,28 @@ export function CheckoutForm({ disabled }: { disabled: boolean }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [errors, setErrors] = useState<Errors>({});
+  const [resumeOrderId, setResumeOrderId] = useState<string | null>(null);
+  const [resumeLoaded, setResumeLoaded] = useState(false);
+
+  useEffect(() => {
+    const initial = window.setTimeout(() => {
+      try { setResumeOrderId(window.localStorage.getItem(RESUME_ORDER_STORAGE_KEY)); } catch { setResumeOrderId(null); }
+      setResumeLoaded(true);
+    }, 0);
+    return () => window.clearTimeout(initial);
+  }, []);
+  useEffect(() => {
+    if (resumeLoaded && !resumeOrderId) saveCartDraft(lines, totalInr);
+  }, [lines, resumeLoaded, resumeOrderId, totalInr]);
 
   const pay = useMutation({
     mutationFn: placeOrderAndPay,
     onSuccess: ({ redirectUrl, orderId }) => {
       posthog.capture('payment_redirected', { total_inr: totalInr });
+      savePaymentRedirect(orderId, redirectUrl);
       try {
-        window.localStorage.setItem(RECENT_ORDER_STORAGE_KEY, orderId);
-      } catch {
-        // Keep checkout working when browser storage is unavailable.
-      }
+        if (window.localStorage.getItem(RESUME_ORDER_STORAGE_KEY) === orderId) window.localStorage.removeItem(RESUME_ORDER_STORAGE_KEY);
+      } catch { /* Payment redirect should not depend on storage availability. */ }
       window.location.assign(redirectUrl);
     },
   });
@@ -56,7 +74,7 @@ export function CheckoutForm({ disabled }: { disabled: boolean }) {
     setErrors(next);
     if (next.name || next.phone) return;
     posthog.capture('checkout_submitted', { total_inr: totalInr, lines: lines.length });
-    pay.mutate({ customerName: name.trim(), customerPhone: cleanPhone, lines });
+    pay.mutate({ customerName: name.trim(), customerPhone: cleanPhone, lines, resumeOrderId: resumeOrderId ?? undefined });
   };
 
   const busy = pay.isPending || pay.isSuccess;
@@ -81,7 +99,7 @@ export function CheckoutForm({ disabled }: { disabled: boolean }) {
         </p>
       ) : null}
       <button type="submit" disabled={disabled || busy || lines.length === 0} className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-neon-deep px-6 text-sm font-bold md:min-h-14 md:text-base uppercase tracking-button glow-neon transition hover:bg-neon disabled:cursor-not-allowed disabled:opacity-50">
-        {busy ? CHECKOUT_COPY.paying : CHECKOUT_COPY.pay}
+        {busy ? CHECKOUT_COPY.paying : resumeOrderId ? 'Complete payment' : CHECKOUT_COPY.pay}
       </button>
     </form>
   );

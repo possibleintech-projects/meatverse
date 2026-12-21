@@ -62,6 +62,9 @@ export const cartStore = {
   clear(): void {
     write([]);
   },
+  restore(next: CartLine[]): void {
+    write(next.filter(isCartLine));
+  },
   /** Drops dishes and options no longer on the live menu and refreshes prices. Writes only on change. */
   reconcile(menu: PublicMenu): void {
     const current = read();

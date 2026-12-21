@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { StatusBadge } from '@/components/checkout/StatusBadge';
 import { TokenBoard } from '@/components/display/TokenBoard';
@@ -11,6 +12,7 @@ import { useOrderStatus } from '@/hooks/useOrderStatus';
 import { formatPrice } from '@/lib/menu/format-price';
 import { cn } from '@/lib/utils/cn';
 import type { OrderStatus } from '@/types/checkout';
+import { saveTodayOrder } from '@/lib/orders/today-orders';
 
 const STATUS_BODY: Partial<Record<OrderStatus, string>> = {
   paid: CHECKOUT_COPY.paidBody,
@@ -24,6 +26,10 @@ const STATUS_BODY: Partial<Record<OrderStatus, string>> = {
 export function OrderStatusView({ orderId }: { orderId: string }) {
   const { data: order, isPending, isError } = useOrderStatus(orderId);
   const { data: board } = useDisplayBoard();
+
+  useEffect(() => {
+    if (order) saveTodayOrder(order);
+  }, [order]);
 
   if (isPending) return <p className="text-sm text-muted" aria-live="polite">{CHECKOUT_COPY.statusLoading}</p>;
   if (isError || !order) return <p className="text-sm text-neon">{CHECKOUT_COPY.statusNotFound}</p>;
@@ -50,6 +56,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
       {hasToken ? <TokenBoard board={board} variant="compact" highlight={order.tokenNumber} /> : null}
 
       <section className="rounded-2xl border border-line bg-surface/60 p-4">
+        <p className="mb-3 break-all border-b border-line pb-3 text-xs text-muted"><span className="font-semibold uppercase tracking-eyebrow">Order ID · </span>{order.id}</p>
         <div className="flex items-baseline justify-between gap-3">
           <p className="truncate font-display text-xl font-black uppercase italic md:text-2xl">{order.customerName}</p>
           {order.customerPhone ? <p className="shrink-0 text-xs text-muted md:text-sm">{order.customerPhone}</p> : null}
