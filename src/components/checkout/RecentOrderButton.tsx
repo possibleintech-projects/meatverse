@@ -1,114 +1,54 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ChevronUp, Clock3, TicketCheck } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { usePathname } from 'next/navigation';
-import { StatusBadge } from '@/components/checkout/StatusBadge';
-import { API } from '@/constants/api';
-import { ORDER_STATUS, POLL_MS } from '@/constants/orders';
-import { QUERY_KEYS } from '@/constants/query-keys';
-import { ROUTES, orderStatusPath } from '@/constants/routes';
-import { apiFetch, jsonBody } from '@/lib/api/fetcher';
-import { readTodayOrders, RESUME_ORDER_STORAGE_KEY, saveTodayOrder, TODAY_ORDERS_CHANGED_EVENT, updateTodayOrderStatus, type TodayOrder } from '@/lib/orders/today-orders';
-import { formatPrice } from '@/lib/menu/format-price';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ChevronUp, ShoppingBag, TicketCheck, X } from 'lucide-react';
+import { TONE, TrackedOrder, type TrackState } from '@/components/checkout/TrackedOrder';
+import { TRACK_ORDERS_COPY as COPY } from '@/constants/checkout-copy';
+import { ORDER_STATUS } from '@/constants/orders';
+import { ROUTES } from '@/constants/routes';
 import { useCart } from '@/hooks/useCart';
-import { cn } from '@/lib/utils/cn';
-import type { OrderView } from '@/types/checkout';
 import { cartStore } from '@/lib/checkout/cart-store';
+import { formatPrice } from '@/lib/menu/format-price';
+import { clearResumeOrder, deleteCartDraft, readResumeOrder, readTodayOrders, saveCartDraft, setResumeOrder, TODAY_ORDERS_CHANGED_EVENT, updateTodayOrderStatus, type TodayOrder } from '@/lib/orders/today-orders';
+import { cn } from '@/lib/utils/cn';
 
-function TrackedOrder({ order, onStatus, onContinue }: { order: TodayOrder; onStatus: (id: string, status: TodayOrder['status']) => void; onContinue: (order: TodayOrder) => void }) {
-  const [busy, setBusy] = useState(false);
-  const [actionError, setActionError] = useState('');
-  const live = useQuery({
-    queryKey: QUERY_KEYS.order(order.id),
-    queryFn: () => apiFetch<OrderView>(API.order(order.id)),
-    enabled: order.kind === 'order',
-    refetchInterval: (query) => {
-      const status = query.state.data?.status ?? order.status;
-      return status === ORDER_STATUS.delivered || status === ORDER_STATUS.failed ? false : POLL_MS.orderStatus;
-    },
-  });
-  useEffect(() => {
-    if (!live.data) return;
-    saveTodayOrder(live.data);
-    onStatus(order.id, live.data.status);
-  }, [live.data, onStatus, order.id]);
-  const status = live.data?.status ?? order.status;
-  const total = live.data?.totalInr ?? order.totalInr;
-  const items = live.data?.items ?? order.items;
+const itemTotal = (order: TodayOrder) => order.items.reduce((sum, item) => sum + item.qty, 0);
 
-  const resumePayment = async () => {
-    if (order.paymentRedirectUrl) {
-      window.location.assign(order.paymentRedirectUrl);
-      return;
-    }
-    setBusy(true);
-    setActionError('');
-    try {
-      const payment = await apiFetch<{ redirectUrl: string }>(API.phonepePay, { method: 'POST', ...jsonBody({ orderId: order.id }) });
-      window.location.assign(payment.redirectUrl);
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'Payment could not be resumed. Open live status for the latest update.');
-    } finally {
-      setBusy(false);
-    }
-  };
-  const continueOrder = () => {
-    if (status === ORDER_STATUS.pendingPayment && order.paymentRedirectUrl) void resumePayment();
-    else onContinue({ ...order, status });
-  };
-  const details = (
-    <div className="block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-neon">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          {order.kind === 'order' ? <><p className="text-[10px] font-semibold uppercase tracking-eyebrow text-muted">Order ID</p><p className="mt-0.5 break-all text-xs font-medium tabular-nums text-muted">{order.id}</p></> : <p className="text-xs font-semibold uppercase tracking-eyebrow text-muted">Unfinished checkout</p>}
-          {live.data?.tokenNumber !== null && live.data?.tokenNumber !== undefined ? <p className="mt-1 text-xs font-bold uppercase tracking-button text-lime">Token #{live.data.tokenNumber}</p> : null}
-        </div>
-        {status === 'draft' ? <span className="inline-flex min-h-7 shrink-0 items-center rounded-full border border-crumb/50 px-2 text-[10px] font-bold uppercase tracking-button text-crumb">Draft</span> : status === ORDER_STATUS.pendingPayment ? <span className="inline-flex min-h-7 shrink-0 items-center rounded-full border border-crumb/50 px-2 text-[10px] font-bold uppercase tracking-button text-crumb">Payment pending</span> : <StatusBadge status={status} className="min-h-7 shrink-0 px-2 text-[10px]" />}
-      </div>
-      <div className="mt-2 flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-xs text-foreground">{items.map((item) => `${item.qty} × ${item.name}`).join(', ')}</p>
-          <p className="mt-1 flex items-center gap-1 text-[10px] text-muted"><Clock3 className="size-3" aria-hidden />{new Date(order.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>
-        </div>
-        <span className="shrink-0 text-sm font-bold text-lime">{formatPrice(total)}</span>
-      </div>
-      {live.isError ? <p className="mt-2 text-[10px] text-muted">Showing the last saved status</p> : null}
-    </div>
-  );
-  const className = 'block rounded-xl border border-line bg-background/70 p-3';
-  const action = order.kind === 'draft'
-    ? <button type="button" onClick={() => onContinue(order)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-full bg-neon-deep px-4 text-xs font-bold uppercase tracking-button transition hover:bg-neon">Continue order</button>
-    : status === ORDER_STATUS.pendingPayment || status === ORDER_STATUS.failed
-      ? <button type="button" disabled={busy} onClick={continueOrder} className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-full bg-neon-deep px-4 text-xs font-bold uppercase tracking-button transition hover:bg-neon disabled:opacity-60">{busy ? 'Opening payment…' : status === ORDER_STATUS.pendingPayment ? 'Complete payment' : 'Retry with these items'}</button>
-      : null;
-  return <article className={className}>{order.kind === 'order' ? <Link href={orderStatusPath(order.id)}>{details}</Link> : details}{action}{actionError ? <p role="alert" className="mt-2 text-xs text-neon">{actionError}</p> : null}</article>;
+/** What the floating pill says about the latest order: the next thing the customer should know or do. */
+function pillText(latest: TodayOrder): { title: string; detail: string } {
+  const detail = `${COPY.itemCount(itemTotal(latest))} · ${formatPrice(latest.totalInr)}`;
+  if (latest.kind === 'draft') return { title: COPY.pillDraft, detail };
+  if (latest.status === ORDER_STATUS.pendingPayment) return { title: COPY.pillPending, detail };
+  if (latest.status === ORDER_STATUS.ready) return { title: COPY.pillReady, detail: COPY.orderCode(latest.id) };
+  return { title: COPY.state[latest.status], detail: COPY.orderCode(latest.id) };
 }
 
-/** Floating customer tracker; each saved order links to the existing live status page. */
+/** Floating tracker for orders placed on this device today: a pill that opens a list, each linking to live status. */
 export function RecentOrderButton() {
   const router = useRouter();
   const pathname = usePathname();
-  const { count } = useCart();
+  const { lines, count, totalInr } = useCart();
   const [orders, setOrders] = useState<TodayOrder[]>([]);
+  const hadItems = useRef<boolean | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const refresh = useCallback(() => setOrders(readTodayOrders()), []);
-  const onStatus = useCallback((id: string, status: TodayOrder['status']) => {
+  const onStatus = useCallback((id: string, status: TrackState) => {
     if (status !== 'draft') updateTodayOrderStatus(id, status);
-    setOrders((current) => current.map((order) => order.id === id ? { ...order, status } : order));
+    setOrders((current) => current.map((order) => (order.id === id ? { ...order, status } : order)));
   }, []);
-  const onContinue = useCallback((order: TodayOrder) => {
-    cartStore.restore(order.cartLines);
-    try {
-      if (order.kind === 'order' && order.status === ORDER_STATUS.pendingPayment) window.localStorage.setItem(RESUME_ORDER_STORAGE_KEY, order.id);
-      else window.localStorage.removeItem(RESUME_ORDER_STORAGE_KEY);
-    } catch { /* Keep navigation available when browser storage is blocked. */ }
-    router.push(ROUTES.checkout);
-    setExpanded(false);
-  }, [router]);
+  const onContinue = useCallback(
+    (order: TodayOrder) => {
+      cartStore.restore(order.cartLines);
+      // Pay that same order only while the cart still holds exactly its items; checkout re-checks this.
+      if (order.kind === 'order' && order.status === ORDER_STATUS.pendingPayment) setResumeOrder(order.id, order.cartLines);
+      else clearResumeOrder();
+      router.push(ROUTES.checkout);
+      setExpanded(false);
+    },
+    [router],
+  );
 
   useEffect(() => {
     const initial = window.setTimeout(refresh, 0);
@@ -126,29 +66,96 @@ export function RecentOrderButton() {
     };
   }, [refresh]);
 
-  if (orders.length === 0) return null;
-  const latest = orders[0];
+  /*
+   * The saved cart mirrors the live cart on every page, so it can never show dishes the cart no longer has.
+   * Emptying the cart deletes it. (A fresh tab also starts empty: that is not "emptied", so the draft survives
+   * there and can bring the cart back.) While the cart is being paid as an earlier unpaid order, no draft is kept.
+   */
+  useEffect(() => {
+    const had = hadItems.current;
+    hadItems.current = lines.length > 0;
+    if (lines.length > 0) {
+      if (!readResumeOrder(lines)) saveCartDraft(lines, totalInr);
+    } else if (had) {
+      deleteCartDraft();
+    }
+  }, [lines, totalInr]);
+
+  // Close on a tap outside the tracker or Escape.
+  useEffect(() => {
+    if (!expanded) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !box.current?.contains(event.target as Node)) setExpanded(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [expanded]);
+
+  // While the cart has items the cart bar already shows them, so the saved cart only appears when the cart is empty.
+  const visible = count > 0 ? orders.filter((order) => order.kind !== 'draft') : orders;
+  if (visible.length === 0) return null;
+  const latest = visible[0];
+  const latestState = latest.status;
+  const ready = latestState === ORDER_STATUS.ready;
+  const { title, detail } = pillText(latest);
   const cartBarVisible = count > 0 && pathname !== ROUTES.checkout;
+  const Icon = latest.kind === 'draft' ? ShoppingBag : TicketCheck;
 
   return (
-    <div className={cn('fixed right-4 z-40 sm:right-6', cartBarVisible ? 'bottom-24' : 'bottom-5')}>
+    <div ref={box} className={cn('fixed right-4 z-40 flex flex-col items-end sm:right-6', cartBarVisible ? 'bottom-24' : 'bottom-5')}>
       {expanded ? (
-        <div className="mb-3 max-h-[min(65dvh,30rem)] w-[min(calc(100vw-2rem),25rem)] overflow-y-auto rounded-2xl border border-line bg-surface/95 p-3 shadow-2xl backdrop-blur-md">
-          <div className="mb-3 flex items-center justify-between gap-3 px-1">
-            <div><p className="font-display text-sm font-black uppercase italic">Track orders</p><p className="text-[10px] text-muted">{orders.length} order{orders.length === 1 ? '' : 's'} today</p></div>
-            <button type="button" onClick={() => setExpanded(false)} className="inline-flex size-9 items-center justify-center rounded-full border border-line text-muted transition hover:border-neon hover:text-neon" aria-label="Collapse tracked orders"><ChevronUp className="size-4" aria-hidden /></button>
-          </div>
-          <div className="space-y-2">{orders.map((order) => <TrackedOrder key={order.id} order={order} onStatus={onStatus} onContinue={onContinue} />)}</div>
-        </div>
+        <section
+          aria-label={COPY.panelTitle}
+          className="mb-3 flex max-h-[min(70dvh,34rem)] w-[min(calc(100vw-2rem),24rem)] flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl"
+        >
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
+            <div>
+              <h2 className="font-display text-base font-black uppercase italic leading-tight">{COPY.panelTitle}</h2>
+              <p className="text-[11px] text-muted">{COPY.orderCount(visible.length)}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setExpanded(false)}
+              aria-label={COPY.close}
+              className="inline-flex size-9 items-center justify-center rounded-full border border-line text-muted transition hover:border-neon hover:text-neon"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </header>
+          <ul className="space-y-2.5 overflow-y-auto overscroll-contain p-3">
+            {visible.map((order) => (
+              <TrackedOrder key={order.id} order={order} onStatus={onStatus} onContinue={onContinue} />
+            ))}
+          </ul>
+        </section>
       ) : null}
-      <div className="flex min-h-12 items-stretch overflow-hidden rounded-full border border-neon/50 bg-background/95 text-sm font-bold text-foreground shadow-lg backdrop-blur">
-        {latest.kind === 'order' ? <Link href={orderStatusPath(latest.id)} className="inline-flex min-h-12 items-center gap-2 px-4" aria-label={`Track order ${latest.id}`}>
-          <TicketCheck className="size-4 shrink-0" aria-hidden />
-          <span>Track order</span>
-          {latest.status === 'draft' ? <span className="rounded-full border border-crumb/50 px-2 py-1 text-[10px] font-bold uppercase tracking-button text-crumb">Draft</span> : latest.status === ORDER_STATUS.pendingPayment ? <span className="rounded-full border border-crumb/50 px-2 py-1 text-[10px] font-bold uppercase tracking-button text-crumb">Payment pending</span> : <StatusBadge status={latest.status} className="min-h-7 px-2 text-[10px]" />}
-        </Link> : <button type="button" onClick={() => setExpanded((open) => !open)} className="inline-flex min-h-12 items-center gap-2 px-4"><TicketCheck className="size-4 shrink-0" aria-hidden /><span>Track order</span><span className="rounded-full border border-crumb/50 px-2 py-1 text-[10px] font-bold uppercase tracking-button text-crumb">Draft</span></button>}
-        <button type="button" onClick={() => setExpanded((open) => !open)} aria-expanded={expanded} aria-label={expanded ? 'Collapse tracked orders' : 'Show all tracked orders'} className="inline-flex min-h-12 items-center border-l border-neon/30 px-3 text-neon"><ChevronUp className={`size-4 transition ${expanded ? '' : 'rotate-180'}`} aria-hidden /></button>
-      </div>
+      <button
+        type="button"
+        onClick={() => setExpanded((open) => !open)}
+        aria-expanded={expanded}
+        aria-label={COPY.open}
+        className={cn(
+          'flex min-h-14 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-full border py-2 pl-2 pr-4 text-left shadow-2xl transition',
+          ready ? 'border-lime bg-lime text-background' : 'border-neon/40 bg-surface text-foreground hover:border-neon',
+        )}
+      >
+        <span className={cn('relative flex size-10 shrink-0 items-center justify-center rounded-full', ready ? 'bg-background/15' : 'bg-neon-deep')}>
+          <Icon className="size-4.5" aria-hidden />
+          {TONE[latestState].pulse ? <span className="absolute -right-0.5 -top-0.5 size-3 animate-ping rounded-full bg-crumb motion-reduce:animate-none" aria-hidden /> : null}
+        </span>
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate text-sm font-bold">{title}</span>
+          <span className={cn('block truncate text-[11px]', ready ? 'text-background/75' : 'text-muted')}>{detail}</span>
+        </span>
+        {visible.length > 1 ? (
+          <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-bold', ready ? 'bg-background text-lime' : 'bg-line text-foreground')}>{COPY.moreOrders(visible.length - 1)}</span>
+        ) : null}
+        <ChevronUp className={cn('size-4 shrink-0 transition', expanded && 'rotate-180')} aria-hidden />
+      </button>
     </div>
   );
 }

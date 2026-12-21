@@ -1,9 +1,12 @@
+import { ORDER_STATUS } from '@/constants/orders';
 import type { OrderStatus, OrderView } from '@/types/checkout';
 import type { CartLine } from '@/types/checkout';
 import { cartUnitPrice } from '@/lib/checkout/cart-store';
 
 export const TODAY_ORDERS_STORAGE_KEY = 'meatverse-todays-orders-v1';
-export const RESUME_ORDER_STORAGE_KEY = 'meatverse-resume-order-id-v1';
+/** Order to pay again from checkout: { orderId, day, cart }. v1 held a bare id with no day or cart, and is discarded. */
+export const RESUME_ORDER_STORAGE_KEY = 'meatverse-resume-order-v2';
+const LEGACY_RESUME_ORDER_STORAGE_KEY = 'meatverse-resume-order-id-v1';
 export const TODAY_ORDERS_CHANGED_EVENT = 'meatverse:today-orders-changed';
 
 export type TodayOrder = {
@@ -82,6 +85,12 @@ export function saveCartDraft(lines: CartLine[], totalInr: number) {
   writeTodayOrders([stored, ...orders.filter((item) => item.id !== stored.id)]);
 }
 
+/** The customer emptied their cart: the saved cart goes too, so it cannot come back later as a stale draft. */
+export function deleteCartDraft() {
+  const orders = readTodayOrders();
+  if (orders.some((item) => item.kind === 'draft')) writeTodayOrders(orders.filter((item) => item.kind !== 'draft'));
+}
+
 export function saveTodayOrder(order: OrderView) {
   if (localDay(new Date(order.createdAt)) !== localDay(new Date())) return;
   const stored: TodayOrder = {
@@ -113,3 +122,55 @@ export function updateTodayOrderStatus(id: string, status: OrderStatus) {
 }
 
 export function clearTodayOrders() { writeTodayOrders([]); }
+
+/* ---------- Resuming an unpaid order from checkout ---------- */
+
+type ResumeRecord = { orderId: string; day: string; cart: string };
+
+/** What was ordered, ignoring prices and line keys: dish, quantity and add-ons. Same cart, same fingerprint. */
+function cartFingerprint(lines: CartLine[]): string {
+  return lines
+    .map((line) => `${line.itemId}x${line.qty}:${line.addons.map((addon) => addon.id).sort().join(',')}`)
+    .sort()
+    .join('|');
+}
+
+export function clearResumeOrder() {
+  try {
+    window.localStorage.removeItem(RESUME_ORDER_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_RESUME_ORDER_STORAGE_KEY);
+  } catch { /* Storage can be unavailable. */ }
+}
+
+/** "Complete payment" in Track order: pay this order again, but only for exactly these items, and only today. */
+export function setResumeOrder(orderId: string, lines: CartLine[]) {
+  try {
+    window.localStorage.removeItem(LEGACY_RESUME_ORDER_STORAGE_KEY);
+    const record: ResumeRecord = { orderId, day: localDay(new Date()), cart: cartFingerprint(lines) };
+    window.localStorage.setItem(RESUME_ORDER_STORAGE_KEY, JSON.stringify(record));
+  } catch { /* Checkout then places a fresh order, which is safe. */ }
+}
+
+/**
+ * The unpaid order checkout may pay instead of creating a new one, or null. The saved record is cleared, so checkout
+ * places a fresh order, when it is from another day, the cart no longer matches that order's items (edited, emptied,
+ * or a dish left the menu), or that order is no longer waiting for payment.
+ */
+export function readResumeOrder(lines: CartLine[]): string | null {
+  try {
+    window.localStorage.removeItem(LEGACY_RESUME_ORDER_STORAGE_KEY);
+    const raw = window.localStorage.getItem(RESUME_ORDER_STORAGE_KEY);
+    if (!raw) return null;
+    const record = JSON.parse(raw) as Partial<ResumeRecord>;
+    const tracked = readTodayOrders().find((order) => order.id === record.orderId);
+    const valid =
+      typeof record.orderId === 'string' &&
+      record.day === localDay(new Date()) &&
+      record.cart === cartFingerprint(lines) &&
+      tracked?.kind === 'order' &&
+      tracked.status === ORDER_STATUS.pendingPayment;
+    if (valid) return record.orderId as string;
+  } catch { /* Unreadable record: fall through and clear it. */ }
+  clearResumeOrder();
+  return null;
+}

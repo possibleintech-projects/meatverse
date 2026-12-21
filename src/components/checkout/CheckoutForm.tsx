@@ -11,7 +11,7 @@ import { useCart } from '@/hooks/useCart';
 import { apiFetch, jsonBody } from '@/lib/api/fetcher';
 import { digitsOnlyPhone, INDIAN_MOBILE, normalisePhone } from '@/lib/checkout/phone';
 import { cn } from '@/lib/utils/cn';
-import { RESUME_ORDER_STORAGE_KEY, saveCartDraft, savePaymentRedirect, savePendingTodayOrder } from '@/lib/orders/today-orders';
+import { clearResumeOrder, readResumeOrder, savePaymentRedirect, savePendingTodayOrder } from '@/lib/orders/today-orders';
 
 type Errors = { name?: string; phone?: string };
 
@@ -39,27 +39,22 @@ export function CheckoutForm({ disabled }: { disabled: boolean }) {
   const [phone, setPhone] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [resumeOrderId, setResumeOrderId] = useState<string | null>(null);
-  const [resumeLoaded, setResumeLoaded] = useState(false);
 
+  // Re-checked on every cart change: an edited cart, another day, or an order no longer awaiting payment drops the
+  // resume, so the button goes back to a fresh order. (Timer: storage is read after hydration, outside render.)
   useEffect(() => {
-    const initial = window.setTimeout(() => {
-      try { setResumeOrderId(window.localStorage.getItem(RESUME_ORDER_STORAGE_KEY)); } catch { setResumeOrderId(null); }
-      setResumeLoaded(true);
+    const check = window.setTimeout(() => {
+      setResumeOrderId(readResumeOrder(lines));
     }, 0);
-    return () => window.clearTimeout(initial);
-  }, []);
-  useEffect(() => {
-    if (resumeLoaded && !resumeOrderId) saveCartDraft(lines, totalInr);
-  }, [lines, resumeLoaded, resumeOrderId, totalInr]);
+    return () => window.clearTimeout(check);
+  }, [lines]);
 
   const pay = useMutation({
     mutationFn: placeOrderAndPay,
     onSuccess: ({ redirectUrl, orderId }) => {
       posthog.capture('payment_redirected', { total_inr: totalInr });
       savePaymentRedirect(orderId, redirectUrl);
-      try {
-        if (window.localStorage.getItem(RESUME_ORDER_STORAGE_KEY) === orderId) window.localStorage.removeItem(RESUME_ORDER_STORAGE_KEY);
-      } catch { /* Payment redirect should not depend on storage availability. */ }
+      clearResumeOrder();
       window.location.assign(redirectUrl);
     },
   });
@@ -74,7 +69,8 @@ export function CheckoutForm({ disabled }: { disabled: boolean }) {
     setErrors(next);
     if (next.name || next.phone) return;
     posthog.capture('checkout_submitted', { total_inr: totalInr, lines: lines.length });
-    pay.mutate({ customerName: name.trim(), customerPhone: cleanPhone, lines, resumeOrderId: resumeOrderId ?? undefined });
+    // Checked again at the moment of paying, against the cart being paid for.
+    pay.mutate({ customerName: name.trim(), customerPhone: cleanPhone, lines, resumeOrderId: readResumeOrder(lines) ?? undefined });
   };
 
   const busy = pay.isPending || pay.isSuccess;

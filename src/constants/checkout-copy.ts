@@ -48,3 +48,36 @@ export const CHECKOUT_COPY = {
   displayHint: 'Collect your order at the counter when your token turns green',
   displayFooter: 'Show your token number at the counter · 100% Halal',
 } as const;
+
+/** Floating "Track order" tracker on the public site (orders saved on this device today). */
+export const TRACK_ORDERS_COPY = {
+  panelTitle: 'Your orders today',
+  orderCount: (count: number) => `${count} order${count === 1 ? '' : 's'}`,
+  close: 'Close',
+  open: 'Show your orders today',
+  savedCart: 'Saved cart',
+  orderCode: (id: string) => `Order #${id.replace(/-/g, '').slice(-6).toUpperCase()}`,
+  token: (token: number) => `Token #${token}`,
+  itemCount: (count: number) => `${count} item${count === 1 ? '' : 's'}`,
+  moreItems: (count: number) => `+${count} more`,
+  moreOrders: (count: number) => `+${count} more`,
+  pillDraft: 'Finish your order',
+  pillPending: 'Payment pending',
+  pillReady: 'Ready to collect!',
+  continue: 'Continue',
+  payNow: 'Pay now',
+  tryAgain: 'Try again',
+  viewStatus: 'View status',
+  openingPayment: 'Opening…',
+  resumeFailed: 'Payment could not be opened. Tap View status for the latest update.',
+  offline: 'Showing the last saved status',
+  state: {
+    draft: 'Not placed yet',
+    pending_payment: 'Payment pending',
+    paid: 'Order placed',
+    preparing: 'Preparing',
+    ready: 'Ready to collect',
+    delivered: 'Collected',
+    failed: 'Payment failed',
+  },
+} as const;
