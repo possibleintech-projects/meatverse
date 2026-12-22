@@ -4,6 +4,7 @@ import { FooterMenuLinks, FooterQuickLinks } from '@/components/layout/FooterLin
 import { PageWidth } from '@/components/shared/PageWidth';
 import { SocialLinks } from '@/components/shared/SocialLinks';
 import { COPY } from '@/constants/copy';
+import { FooterCredit } from '@/components/layout/FooterCredit';
 import Link from 'next/link';
 import { ROUTES } from '@/constants/routes';
 import type { NavCategory } from '@/types/components';
@@ -28,7 +29,10 @@ export function Footer({ categories }: { categories: readonly NavCategory[] }) {
       </PageWidth>
       <div className="border-t border-line/80">
         <PageWidth className="flex flex-col items-center gap-2 py-4 text-center text-xs text-muted sm:flex-row sm:justify-between sm:text-left md:py-5">
-          <p>{COPY.copyright}</p>
+          <div className="flex flex-col items-center gap-1 sm:items-start">
+            <p>{COPY.copyright}</p>
+            <FooterCredit />
+          </div>
           <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-5 sm:justify-end">
             <Link href={ROUTES.privacyPolicy} className="inline-flex min-h-11 items-center transition hover:text-neon">Privacy Policy</Link>
             <Link href={ROUTES.termsAndConditions} className="inline-flex min-h-11 items-center transition hover:text-neon">Terms &amp; Conditions</Link>

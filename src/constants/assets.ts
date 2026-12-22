@@ -11,6 +11,8 @@ export const ASSETS = {
     /** Transparent alien-and-ring mark for the browser tab and home screen icon. */
     icon: '/brand/favicon.png',
     markSpin: '/brand/logo-mark-spin.webp',
+    /** PossibleInTech agency logo (footer credit). */
+    pitLogo: '/brand/pit-logo.png',
   },
   menu: {
     wingStorm: mediaUrl('/menu-boards/wing-storm.webp'),

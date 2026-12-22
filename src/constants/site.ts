@@ -5,6 +5,12 @@ export const SITE = {
   halal: '100% Halal',
 } as const;
 
+export const SITE_CREDIT = {
+  label: 'Designed & developed by',
+  name: 'PossibleInTech',
+  href: 'https://possibleintech.in',
+} as const;
+
 export const CURRENCY = {
   symbol: '₹',
 } as const;
